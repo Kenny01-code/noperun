@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nope Run: home</title>
+<meta name="claude:search" content="Landing page for Nope Run, an endless trap runner game. Has a play button, login and player profile, an animated island world map and a leaderboard in a sky blue cartoon style.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2718%27%20fill%3D%27%231f7ed8%27/%3E%3Cpath%20d%3D%27M18%2052V26a14%2014%200%200%201%2028%200v26z%27%20fill%3D%27%23ffd23f%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%274%27/%3E%3Ccircle%20cx%3D%2739%27%20cy%3D%2733%27%20r%3D%274%27%20fill%3D%27%2316304f%27/%3E%3Cpath%20d%3D%27M10%2056l7-13%207%2013%208-13%208%2013%207-13%207%2013z%27%20fill%3D%27%23fff%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%273%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#a6d2ff;color:#10253f;font:16px/1.6 "Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;overflow-x:hidden}
+.w{max-width:1120px;margin:auto;padding:0 20px}
+nav.w{padding-top:16px}
+nav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-top:16px}
+.pill,button,input{border:2px solid #16304f;border-radius:99px;background:#fff;color:#10253f;font:inherit;min-height:46px;padding:0 20px;box-shadow:0 4px 0 #16304f}
+button,a.pill{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+a{color:inherit}
+.blue{background:#1f7ed8!important;color:#fff}
+button:active,a.pill:active{transform:translateY(3px);box-shadow:0 1px 0 #16304f}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+.links{display:flex;gap:18px;padding:0 22px;align-items:center}
+.links a{text-decoration:none}
+h1{font-size:clamp(46px,8vw,96px);line-height:1;margin:0 0 18px;color:#fff;-webkit-text-stroke:3px #16304f;paint-order:stroke fill;text-shadow:0 7px 0 #16304f}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;min-height:66vh}
+#star{text-align:center}
+#star svg{width:100%;max-width:340px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-18px) rotate(3deg)}}
+.tick{background:#111;color:#fff;overflow:hidden;white-space:nowrap;padding:8px 0;font-size:20px}
+.tick div{display:inline-block;animation:run 14s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+h2{font-size:clamp(30px,4vw,46px);margin:70px 0 16px}
+.card{background:#fff;border:3px solid #16304f;border-radius:30px;box-shadow:0 8px 0 #16304f;padding:20px}
+#map{display:block;width:100%;height:auto}
+#map .you{animation:bob 1.6s ease-in-out infinite}
+dialog{border:3px solid #16304f;border-radius:30px;width:min(380px,92vw);padding:22px;color:#10253f}
+dialog::backdrop{background:#10253f99}
+dialog input{width:100%;margin-bottom:14px}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:36px}.links{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
+.grid button{display:block;height:auto;border-radius:26px;padding:14px;box-shadow:0 7px 0 #16304f;text-align:center}
+.grid button[aria-pressed=true]{background:#fff2b8}
+.grid svg{width:100%;height:150px;animation:bob 2.6s ease-in-out infinite}
+.grid button:nth-child(even) svg{animation-delay:-1.3s}
+.grid b{display:block;font-size:20px}
+.grid small{display:block;line-height:1.4}
+.crew{display:flex;justify-content:center;gap:4px;margin-top:-10px}
+.crew svg{width:19%;max-width:90px;animation:bob 2s ease-in-out infinite}
+.crew svg:nth-child(even){animation-delay:-1s}
+body{font-family:Manrope,system-ui,sans-serif}
+h1,h2,h3,.logo,.grid b,.tick{font-family:Unbounded,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(34px,5.6vw,68px);line-height:1.12;font-weight:800;-webkit-text-stroke-width:2px;text-shadow:0 5px 0 #16304f}
+h2{font-size:clamp(24px,3.2vw,36px);font-weight:600}
+.grid b{font-size:17px}.tick{font-size:15px;font-weight:600}
+.pill,button{font-weight:700}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
+.logo svg{width:48px;height:48px;animation:tilt 3.5s ease-in-out infinite}
+.logo i{font-style:normal;display:inline-block;animation:hop 3.5s calc(var(--i)*.08s) infinite}
+.spk{animation:spk 3.5s ease-in-out infinite}.eye{transform-origin:39px 33px;animation:blink 3.5s infinite}
+@keyframes hop{0%,20%,100%{transform:none}10%{transform:translateY(-7px)}}
+@keyframes tilt{50%{transform:rotate(-6deg)}}
+@keyframes spk{0%,55%,100%{transform:translateY(14px)}65%,85%{transform:none}}
+@keyframes blink{0%,44%,52%,100%{transform:none}48%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.spk{transform:none}}
+</style>
+</head>
+<body>
+<nav class="w"><a class="logo" href="#" aria-label="Nope Run home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width='64' height='64' rx='18' fill='#1f7ed8'/><path d='M18 52V26a14 14 0 0 1 28 0v26z' fill='#ffd23f' stroke='#16304f' stroke-width='4'/><g class="eye"><circle cx='39' cy='33' r='4' fill='#16304f'/></g><g class="spk"><path d='M10 56l7-13 7 13 8-13 8 13 7-13 7 13z' fill='#fff' stroke='#16304f' stroke-width='3'/></g></svg><span><i style="--i:0">N</i><i style="--i:1">O</i><i style="--i:2">P</i><i style="--i:3">E</i> <i style="--i:4">R</i><i style="--i:5">U</i><i style="--i:6">N</i></span></a><div class="links pill"><a href="#heroes">Heroes</a><a href="#worlds">Worlds</a><a href="#top">Leaderboard</a><a href="#how">How to play</a></div><button class="blue" id="acct">Log in</button></nav>
+<header class="w hero">
+<div><h1>Run. Jump.<br>Trust nothing.</h1><p>An endless trap runner across five worlds. Spikes hide, blades drop and the floor gives up on you.</p><a class="pill" href="play.html">Play game now</a></div>
+<div><div id="star"></div><div class="crew" id="crew"></div></div>
+</header>
+<div class="tick" aria-hidden="true"><div id="tk"></div></div>
+<main class="w">
+<h2 id="heroes">Pick your runner</h2>
+<div class="grid" id="cast"></div>
+<h2>Meet the troublemakers</h2>
+<div class="grid" id="foes"></div>
+<h2 id="worlds">Your world map</h2>
+<div class="card"><svg id="map" viewBox="0 0 1000 300" role="img" aria-label="Map of five worlds showing your best distance"></svg><p id="prog"></p></div>
+<h2 id="top">Leaderboard</h2>
+<div class="card"><ol id="board"><li>Log in to see real players.</li></ol></div>
+<h2 id="how">How to play</h2>
+<p class="card">You run by yourself. Tap Jump, and hold Brake to let blades pass. To race friends, open Friends inside the game, one person hosts and the rest type the code.</p>
+<p style="height:40px"></p>
+</main>
+<dialog id="dlg">
+<div id="out"><h3>Your account</h3><input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password, 8 or more" aria-label="Password" autocomplete="current-password"><button class="blue" id="in">Log in</button> <button id="up">Create account</button></div>
+<div id="me"><h3>Player profile</h3><input id="nm" maxlength="12" placeholder="Player name" aria-label="Player name"><p id="info"></p><button class="blue" id="save">Save profile</button> <button id="bye">Log out</button></div>
+<p id="msg" role="status"></p><button id="close">Close</button>
+</dialog>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i),get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+const K='stroke="#16304f" stroke-width="5" stroke-linejoin="round"';
+const extra={cape:'<path d="M60 100L8 118l52 24" fill="#ff4d6d"/>',cap:`<path d="M58 70Q105 20 152 70h24v14H58z" fill="#e8423f" ${K}/>`,ears:`<g fill="#ff5d8f" ${K}><rect x="70" y="4" width="22" height="66" rx="11"/><rect x="116" y="4" width="22" height="66" rx="11"/></g>`,horns:`<path d="M62 74L56 20l40 36zM148 74l6-54-40 36z" fill="#c2361b" ${K}/>`,antenna:`<path d="M105 55V22" ${K}/><circle cx="105" cy="18" r="13" fill="#ff4fd8" ${K}/>`};
+const hero=(c,h)=>`<svg viewBox="0 0 200 220" aria-hidden="true"><ellipse cx="105" cy="204" rx="62" ry="12" fill="#16304f33"/>${h==='cape'?extra.cape:''}<g fill="${c}" ${K}><rect x="72" y="160" width="20" height="34" rx="8"/><rect x="118" y="160" width="20" height="34" rx="8"/><rect x="55" y="52" width="100" height="120" rx="36"/></g>${h==='cape'?'':extra[h]}<rect x="95" y="84" width="62" height="42" rx="18" fill="#10253f"/><rect x="128" y="94" width="12" height="22" rx="5" fill="#fff"/></svg>`;
+const cast=[['Dash','#ffd23f','cape','Never looks back'],['Pip','#5fd6a8','cap','Jumps first, thinks later'],['Blaze','#ff8a5c','horns','Likes it too hot'],['Bun','#9db8ff','ears','Hears blades coming'],['Orbit','#b79cf5','antenna','Came from the void']];
+function pick(i){const[n,c,h]=cast[i];$('star').innerHTML=hero(c,h);[...$('cast').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));try{localStorage.setItem('nope-hero',i)}catch(e){}}
+cast.forEach(([n,c,h,d],i)=>{const b=document.createElement('button');b.innerHTML=`${hero(c,h)}<b>${n}</b><small>${d}</small>`;b.onclick=()=>pick(i);$('cast').appendChild(b);$('crew').innerHTML+=hero(c,h)});
+pick(+get('nope-hero',0)||0);
+const saw=Array.from({length:24},(_,i)=>{const r=i%2?52:74,a=i*Math.PI/12;return[100+r*Math.cos(a),90+r*Math.sin(a)]}).join(' ');
+const face='<g fill="#10253f"><circle cx="82" cy="92" r="8"/><circle cx="118" cy="92" r="8"/></g><path d="M78 118q22-16 44 0" fill="none" stroke="#10253f" stroke-width="6"/>';
+[['Buzz','The rolling saw',`<polygon points="${saw}" fill="#eeebfa" ${K}/>`],['Chop','The falling blade',`<path d="M100 0v40" ${K}/><path d="M50 40h100v90L50 165z" fill="#d8d3ea" ${K}/>`],['Spikes','Hide until you are close',`<path d="M25 160L55 50l20 70 25-100 25 100 20-70 30 110z" fill="#ff8fa3" ${K}/>`]].forEach(([n,d,art])=>$('foes').innerHTML+=`<div class="card" style="text-align:center"><svg viewBox="0 0 200 180" aria-hidden="true">${art}<g transform="translate(0 ${n==='Spikes'?30:0})">${face}</g></svg><b>${n}</b><small>${d}</small></div>`);
+$('tk').textContent='NOPE RUN ★ '.repeat(24);
+let me={};try{me=JSON.parse(get('nope-me','{}'))}catch(e){}
+const best=+get('nope-endless',0)||0;
+const names=['Blue Sky','Mint Valley','Peach Peaks','Frost Bay','Candy Dusk'],cols=['#1f7ed8','#138a72','#e0603f','#6f8ce0','#8a5ad0'];
+const at=i=>[100+i*200,i%2?95:185];
+let h='<path d="M'+names.map((n,i)=>at(i).join(' ')).join(' L')+'" fill="none" stroke="#16304f" stroke-width="7" stroke-dasharray="4 18" stroke-linecap="round"/>';
+names.forEach((n,i)=>{const[x,y]=at(i),open=best>=i*150;h+=`<g opacity="${open?1:.4}"><ellipse cx="${x}" cy="${y+18}" rx="78" ry="34" fill="#16304f"/><ellipse cx="${x}" cy="${y+8}" rx="78" ry="34" fill="${cols[i]}"/><text x="${x}" y="${y+80}" text-anchor="middle" font-size="22" fill="#10253f">${n}</text></g>`});
+const [px,py]=at(Math.min(4,best/150|0));
+h+=`<g class="you"><path d="M${px} ${py}l-20-34a24 24 0 1 1 40 0z" fill="#ffd23f" stroke="#16304f" stroke-width="5"/><circle cx="${px}" cy="${py-46}" r="8" fill="#16304f"/></g>`;
+$('map').innerHTML=h;$('prog').textContent=`Your best is ${best} m. Each world is 150 m.`;
+const C=window.CONFIG||{};let db,user;
+const say=t=>$('msg').textContent=t;
+function show(){$('out').hidden=!!user;$('me').hidden=!user;$('acct').textContent=user?'My profile':'Log in';if(user){$('nm').value=user.user_metadata.name||me.name||'';$('info').textContent=`${user.email}. Friend code ${me.id||'appears after your first game'}. Best ${best} m.`}}
+async function board(){const{data,error}=await db.from('scores').select('name,best').order('best',{ascending:false}).limit(10);if(error||!data.length){$('board').textContent=error?'Leaderboard unavailable. Check the setup guide.':'No scores yet.';return}$('board').replaceChildren(...data.map(r=>{const l=document.createElement('li');l.textContent=`${r.name}: ${r.best} m`;return l}))}
+async function sync(){if(!user)return;const name=user.user_metadata.name||me.name||'Runner';me.name=name;try{localStorage.setItem('nope-me',JSON.stringify(me))}catch(e){}
+const{data}=await db.from('scores').select('best').eq('id',user.id).maybeSingle();const{error}=await db.from('scores').upsert({id:user.id,name,best:Math.max(best,data?data.best:0)});if(error)say(error.message);board()}
+if(C.url&&C.key){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>{db=supabase.createClient(C.url,C.key);db.auth.onAuthStateChange((e,x)=>{user=x&&x.user;show();setTimeout(sync)});board()};s.onerror=()=>say('Could not reach the login service.');document.head.appendChild(s)}
+async function auth(kind){if(!db)return say('Login is not switched on yet. Follow SETUP.txt.');const email=$('em').value.trim(),password=$('pw').value;if(!email||password.length<8)return say('Enter your email and a password of 8 or more.');say('Please wait...');
+const{data,error}=await db.auth[kind]({email,password});say(error?error.message:data.session?'You are in.':'Check your email to confirm your account.')}
+$('in').onclick=()=>auth('signInWithPassword');$('up').onclick=()=>auth('signUp');
+$('bye').onclick=()=>db.auth.signOut();
+$('save').onclick=async()=>{const name=$('nm').value.trim();if(!name)return say('Type a player name.');const{data,error}=await db.auth.updateUser({data:{name}});if(error)return say(error.message);user=data.user;await sync();say('Profile saved.')};
+$('acct').onclick=()=>{show();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();show();
+</script>
+</body>
+</html>

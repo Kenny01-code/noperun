@@ -1,0 +1,35 @@
+NOPE RUN SETUP
+
+DEPLOY THE GAME
+1. Upload this folder to a Vercel project as a static site.
+2. Keep index.html, play.html, and config.js in the project root.
+3. Open the deployed site and test the landing page and Play game now link.
+
+TURN ON ACCOUNTS AND THE LEADERBOARD (SUPABASE)
+1. Create or restore the Supabase project you want to use.
+2. In the Supabase SQL Editor, run:
+
+create table scores(
+  id uuid primary key references auth.users on delete cascade,
+  name text not null check (char_length(name) <= 12),
+  best int not null check (best between 0 and 100000)
+);
+alter table scores enable row level security;
+create policy "read" on scores for select using (true);
+create policy "add own" on scores for insert with check (auth.uid() = id);
+create policy "edit own" on scores for update using (auth.uid() = id);
+
+3. In Supabase Project Settings > API, copy the Project URL and publishable key.
+4. Put those two values in config.js as the url and key values.
+   The publishable/anon key is intended for browser use when Row Level Security is enabled.
+   Never put a service_role or secret key in this file.
+5. Redeploy the updated files to Vercel.
+6. In Supabase Authentication > URL Configuration, set Site URL to the exact Vercel site URL.
+   Add the site URL to Redirect URLs as well.
+7. Test sign-up, email confirmation, sign-in, and score submission.
+
+NOTES
+- Login and the leaderboard remain switched off while config.js has empty values.
+- Scores are submitted by the browser, so a determined player may fake a score.
+  Verify scores on a trusted server before offering prizes.
+- Friends multiplayer uses PeerJS and requires an internet connection.
