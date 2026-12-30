@@ -1,35 +1,46 @@
-NOPE RUN SETUP
+NOPE RUN - FIREBASE UPDATE
 
-DEPLOY THE GAME
-1. Upload this folder to a Vercel project as a static site.
-2. Keep index.html, play.html, and config.js in the project root.
-3. Open the deployed site and test the landing page and Play game now link.
+WHAT THIS UPDATE DOES
+- Keeps the existing home page design and gameplay files.
+- Replaces the old Supabase placeholder with Firebase Authentication.
+- Adds email/password sign-up and login.
+- Creates a player profile with a public display name and best distance.
+- Shows the top 10 players on the leaderboard.
+- Keeps email addresses inside Firebase Authentication; they are not written to public player documents.
+- Leaves play.html and the existing PeerJS friend multiplayer code unchanged.
 
-TURN ON ACCOUNTS AND THE LEADERBOARD (SUPABASE)
-1. Create or restore the Supabase project you want to use.
-2. In the Supabase SQL Editor, run:
+FILES TO UPLOAD
+Upload these four files to the ROOT of the noperun repository:
+1. config.js (replace the existing file)
+2. firebase-auth.js (new file)
+3. firestore.rules (new file)
+4. SETUP.txt (replace the existing file)
 
-create table scores(
-  id uuid primary key references auth.users on delete cascade,
-  name text not null check (char_length(name) <= 12),
-  best int not null check (best between 0 and 100000)
-);
-alter table scores enable row level security;
-create policy "read" on scores for select using (true);
-create policy "add own" on scores for insert with check (auth.uid() = id);
-create policy "edit own" on scores for update using (auth.uid() = id);
+FIREBASE CONSOLE SETUP
+Your web app configuration is already included in config.js for project noperun-7f6bd.
 
-3. In Supabase Project Settings > API, copy the Project URL and publishable key.
-4. Put those two values in config.js as the url and key values.
-   The publishable/anon key is intended for browser use when Row Level Security is enabled.
-   Never put a service_role or secret key in this file.
-5. Redeploy the updated files to Vercel.
-6. In Supabase Authentication > URL Configuration, set Site URL to the exact Vercel site URL.
-   Add the site URL to Redirect URLs as well.
-7. Test sign-up, email confirmation, sign-in, and score submission.
+1. Open https://console.firebase.google.com/ and select project noperun-7f6bd.
+2. Open Build > Authentication, choose Get started, then enable Email/Password under Sign-in method.
+3. Open Build > Firestore Database and choose Create database. Use Production mode.
+4. In Firestore Database > Rules, replace the editor contents with the complete contents of firestore.rules and click Publish.
+5. In Authentication > Settings > Authorized domains, make sure the exact Vercel hostname is listed. Enter only the hostname, for example your-project.vercel.app, without https:// or a path.
 
-NOTES
-- Login and the leaderboard remain switched off while config.js has empty values.
-- Scores are submitted by the browser, so a determined player may fake a score.
-  Verify scores on a trusted server before offering prizes.
-- Friends multiplayer uses PeerJS and requires an internet connection.
+PUBLISH THE WEBSITE UPDATE
+1. Open https://github.com/Kenny01-code/noperun
+2. Upload the four files above to the repository root, replacing config.js and SETUP.txt when prompted.
+3. Commit the changes to the main branch.
+4. If Vercel is connected to this GitHub repository, it should build a new deployment automatically. Otherwise redeploy the latest source in the Vercel dashboard.
+
+TEST
+1. Open the Vercel website and select Log in.
+2. Enter a player name, email address and password of at least 8 characters, then choose Create account.
+3. Log out and log back in to test the account.
+4. Save a profile name and confirm it appears in the leaderboard.
+5. Play a run, return to the home page while still logged in, and the local best distance will sync to the profile/leaderboard.
+
+IMPORTANT NOTES
+- The Firebase web configuration in config.js is intended for browser use. Never add a Firebase Admin service-account key or private credential to the website.
+- Firestore player documents contain only name, best, createdAt and updatedAt. Email addresses are not exposed in the public leaderboard.
+- The friend code remains in this browser's local storage to preserve the existing PeerJS multiplayer behavior. It is not part of the public leaderboard profile.
+- Scores are submitted by the browser, so determined users can manipulate them. Do not use these scores for prizes without trusted server-side validation.
+- This update does not use Firebase Analytics. The measurementId is retained in config.js but Analytics is not loaded.
