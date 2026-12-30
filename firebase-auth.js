@@ -251,4 +251,3 @@ if (!config.apiKey || !config.authDomain || !config.projectId || !config.appId) 
     status(explainError(error));
   }
 }
-</script>
