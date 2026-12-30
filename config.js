@@ -1,7 +1,7 @@
 // Nope Run Firebase web-app configuration.
 // Firebase web config values identify the project; they are not Admin credentials.
 window.CONFIG = {
-  apiKey: "AIzaSyAfgK68UIqjywZlraaql2UyMfRlojWQ",
+  apiKey: "AIzaSyAfgK68UIqjywZlraaql2UyMfRlojMsWqQ",
   authDomain: "noperun-7f6bd.firebaseapp.com",
   projectId: "noperun-7f6bd",
   storageBucket: "noperun-7f6bd.firebasestorage.app",
