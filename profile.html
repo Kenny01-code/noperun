@@ -1,0 +1,27 @@
+<!doctype html><title>Nope Run: profile</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap"><link rel="stylesheet" href="style.css">
+<p><a class="btn" href="index.html">Home</a> <a class="btn" href="play.html">Play</a> <a class="btn" href="map.html">Live map</a></p>
+<div class="card"><div class="banner"></div><div class="av" id="av"></div><h1 id="who"></h1><p id="about"></p><button id="copy"></button>
+<p id="lvl"></p><div class="bar"><i id="xp"></i></div><div class="stats"><p><b id="s1">0</b>best m</p><p><b id="s2">0</b>runs</p><p><b id="s3">0</b>coins</p></div><h2>Badges</h2><div id="badges"></div></div>
+<div class="card"><h2>Choose your runner</h2><div class="heroes" id="hs"></div></div>
+<div class="card"><h2>Edit profile</h2><input id="nm" maxlength="12" aria-label="Player name" placeholder="Player name"><input id="bio" maxlength="80" aria-label="About me" placeholder="About me"><input id="st" maxlength="30" aria-label="Status" placeholder="Status, like: ready to race"><button class="blue" id="save">Save</button> <span id="ok" role="status"></span></div>
+<div class="card"><h2>Friends</h2><input id="fc" maxlength="6" placeholder="Friend code" aria-label="Friend code"><input id="fn" maxlength="12" placeholder="Their name" aria-label="Friend name"><button id="add">Add friend</button><div id="fl"></div></div>
+<script>
+const $=i=>document.getElementById(i),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const me=get('nope-me',{});if(!me.id){me.id=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');me.hue=Math.random()*360|0;put('nope-me',me)}
+let friends=get('nope-friends',[]);
+function draw(){const h=get('nope-hero',0),q=get('nope-stats',{}),best=get('nope-best',0)||get('nope-endless',0);
+$('av').textContent=['🟡','🧢','😈','🐰','👾'][h];$('av').style.background=['#ffd23f','#5fd6a8','#ff8a5c','#9db8ff','#b79cf5'][h];
+$('who').textContent=me.name||'Runner';$('about').textContent=[me.status,me.bio].filter(Boolean).join('. ');$('copy').textContent='Friend code '+me.id+' (copy)';
+$('s1').textContent=best;$('s2').textContent=q.runs||0;$('s3').textContent=q.coins||0;
+$('badges').replaceChildren(...[['First run',q.runs>0],['150 m club',best>=150],['World tourist',best>=750],['1 km legend',best>=1000],['Coin hoarder',q.coins>=100]].map(([n,on])=>{const e=document.createElement('span');e.className='tag'+(on?'':' no');e.textContent=n;return e}));
+$('fl').replaceChildren(...friends.map((f,i)=>{const p=document.createElement('p'),x=document.createElement('button');p.textContent=f.name+' · '+f.code+' ';x.textContent='Remove';x.onclick=()=>{friends.splice(i,1);put('nope-friends',friends);draw()};p.append(x);return p}))}
+for(const [i,k] of [['nm','name'],['bio','bio'],['st','status']])$(i).value=me[k]||'';
+$('save').onclick=()=>{me.name=$('nm').value.trim();me.bio=$('bio').value.trim();me.status=$('st').value.trim();put('nope-me',me);$('ok').textContent='Saved';draw()};
+$('copy').onclick=()=>navigator.clipboard.writeText(me.id).then(()=>$('copy').textContent='Copied '+me.id,()=>{});
+$('add').onclick=()=>{const code=$('fc').value.trim().toUpperCase();if(code.length!==6)return;friends.push({code,name:$('fn').value.trim()||'Friend'});put('nope-friends',friends);$('fc').value=$('fn').value='';draw()};
+const faces=['🟡','🧢','😈','🐰','👾'],base=draw;
+draw=()=>{base();const q=get('nope-stats',{}),best=get('nope-endless',0),xp=best+(q.coins||0)*5+(q.runs||0)*10;$('lvl').textContent='Level '+(1+(xp/500|0))+' · '+xp%500+' / 500 XP';setTimeout(()=>$('xp').style.width=(xp%500)/5+'%',50);
+$('hs').replaceChildren(...faces.map((f,i)=>{const b=document.createElement('button');b.textContent=f;b.setAttribute('aria-label','Runner '+(i+1));b.setAttribute('aria-pressed',get('nope-hero',0)===i);b.onclick=()=>{put('nope-hero',i);draw()};return b}));
+for(const id of['s1','s2','s3']){const el=$(id),end=+el.textContent,t0=performance.now();(function up(n){const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(end*k);if(k<1)requestAnimationFrame(up)})(t0)}};
+draw();
+</script>

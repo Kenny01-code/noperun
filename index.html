@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Landing page for Nope Run, an endless trap runner game. Has a play button, login and player profile, an animated island world map and a leaderboard in a sky blue cartoon style.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2718%27%20fill%3D%27%231f7ed8%27/%3E%3Cpath%20d%3D%27M18%2052V26a14%2014%200%200%201%2028%200v26z%27%20fill%3D%27%23ffd23f%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%274%27/%3E%3Ccircle%20cx%3D%2739%27%20cy%3D%2733%27%20r%3D%274%27%20fill%3D%27%2316304f%27/%3E%3Cpath%20d%3D%27M10%2056l7-13%207%2013%208-13%208%2013%207-13%207%2013z%27%20fill%3D%27%23fff%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%273%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -65,12 +66,23 @@ h2{font-size:clamp(24px,3.2vw,36px);font-weight:600}
 @keyframes spk{0%,55%,100%{transform:translateY(14px)}65%,85%{transform:none}}
 @keyframes blink{0%,44%,52%,100%{transform:none}48%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){.spk{transform:none}}
+dialog label{display:block;font-weight:700;font-size:13px}dialog input{display:block;margin-top:4px}
+.chk{display:flex!important;gap:8px;align-items:center;margin-bottom:12px}.chk input{width:auto;min-height:0;box-shadow:none;margin:0}
+[aria-pressed=true]#t1,[aria-pressed=true]#t2{background:#ffd23f}[hidden]{display:none!important}
+dialog{background:#fff;color-scheme:only light;max-height:92vh;overflow:auto}
+dialog h3{margin:0 0 8px;color:#10253f}dialog label{color:#10253f}
+dialog input{background:#f1f7ff;color:#10253f}
+#fg,#close{border:0;box-shadow:none;background:none;text-decoration:underline;color:#14599e}
+#go{width:100%;justify-content:center;margin-bottom:6px}
+.boss{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:#24103f;color:#fff}.boss svg{width:220px;animation:bob 2.4s ease-in-out infinite}.boss>div{flex:1;min-width:220px}.boss h3{font-size:26px;margin:0;color:#ffd23f}
+#board{list-style:none;padding:0;margin:0}#board li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:16px;animation:pop .4s}#board li.mine{background:#fff2b8}#board li span:last-child{margin-left:auto;font-weight:800}
+.pf{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #16304f;font-size:18px;flex:none}@keyframes pop{from{opacity:0;transform:translateX(-16px)}}
 </style>
 </head>
 <body>
-<nav class="w"><a class="logo" href="#" aria-label="Nope Run home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width='64' height='64' rx='18' fill='#1f7ed8'/><path d='M18 52V26a14 14 0 0 1 28 0v26z' fill='#ffd23f' stroke='#16304f' stroke-width='4'/><g class="eye"><circle cx='39' cy='33' r='4' fill='#16304f'/></g><g class="spk"><path d='M10 56l7-13 7 13 8-13 8 13 7-13 7 13z' fill='#fff' stroke='#16304f' stroke-width='3'/></g></svg><span><i style="--i:0">N</i><i style="--i:1">O</i><i style="--i:2">P</i><i style="--i:3">E</i> <i style="--i:4">R</i><i style="--i:5">U</i><i style="--i:6">N</i></span></a><div class="links pill"><a href="#heroes">Heroes</a><a href="#worlds">Worlds</a><a href="#top">Leaderboard</a><a href="#how">How to play</a></div><button class="blue" id="acct">Log in</button></nav>
+<nav class="w"><a class="logo" href="#" aria-label="Nope Run home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width='64' height='64' rx='18' fill='#1f7ed8'/><path d='M18 52V26a14 14 0 0 1 28 0v26z' fill='#ffd23f' stroke='#16304f' stroke-width='4'/><g class="eye"><circle cx='39' cy='33' r='4' fill='#16304f'/></g><g class="spk"><path d='M10 56l7-13 7 13 8-13 8 13 7-13 7 13z' fill='#fff' stroke='#16304f' stroke-width='3'/></g></svg><span><i style="--i:0">N</i><i style="--i:1">O</i><i style="--i:2">P</i><i style="--i:3">E</i> <i style="--i:4">R</i><i style="--i:5">U</i><i style="--i:6">N</i></span></a><div class="links pill"><a href="#heroes">Heroes</a><a href="#worlds">Worlds</a><a href="#top">Leaderboard</a><a href="map.html">Live map</a><a href="profile.html">Profile</a></div><button class="blue" id="acct">Log in</button></nav>
 <header class="w hero">
-<div><h1>Run. Jump.<br>Trust nothing.</h1><p>An endless trap runner across five worlds. Spikes hide, blades drop and the floor gives up on you.</p><a class="pill" href="play.html">Play game now</a></div>
+<div><h1>Run. Jump.<br>Trust nothing.</h1><p>An endless trap runner across five worlds. Spikes hide, blades drop and the floor gives up on you.</p><a class="pill" href="play.html">Play game now</a> <a class="pill" href="profile.html">My profile</a> <a class="pill" href="map.html">Live map</a></div>
 <div><div id="star"></div><div class="crew" id="crew"></div></div>
 </header>
 <div class="tick" aria-hidden="true"><div id="tk"></div></div>
@@ -79,6 +91,8 @@ h2{font-size:clamp(24px,3.2vw,36px);font-weight:600}
 <div class="grid" id="cast"></div>
 <h2>Meet the troublemakers</h2>
 <div class="grid" id="foes"></div>
+<h2>The final boss</h2>
+<div class="card boss"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M50 90L12 185h176L150 90z" fill="#c7264a"/><rect x="50" y="55" width="100" height="100" rx="34" fill="#24103f" stroke="#16304f" stroke-width="5"/><path d="M58 62V18l22 26 20-36 20 36 22-26v44z" fill="#ffd23f" stroke="#16304f" stroke-width="5"/><path d="M70 90l26 8v8H70zM130 90l-26 8v8h26z" fill="#ff3b63"/><text x="100" y="138" text-anchor="middle" font-size="28" font-weight="800" fill="#ffd23f">011</text></svg><div><h3>Grand Master 011</h3><p>The worst one. He floats over you, laughs and drops the sky on your head. He first shows up around 100 m.</p></div></div>
 <h2 id="worlds">Your world map</h2>
 <div class="card"><svg id="map" viewBox="0 0 1000 300" role="img" aria-label="Map of five worlds showing your best distance"></svg><p id="prog"></p></div>
 <h2 id="top">Leaderboard</h2>
@@ -88,23 +102,28 @@ h2{font-size:clamp(24px,3.2vw,36px);font-weight:600}
 <p style="height:40px"></p>
 </main>
 <dialog id="dlg">
-<div id="out"><h3>Your account</h3><input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password, 8 or more" aria-label="Password" autocomplete="current-password"><button class="blue" id="in">Log in</button> <button id="up">Create account</button></div>
+<form id="out" novalidate><h3 id="ttl">Welcome back</h3><p><button type="button" id="t1" aria-pressed="true">Log in</button> <button type="button" id="t2" aria-pressed="false">Sign up</button></p>
+<label>Email<input id="em" type="email" autocomplete="email"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+<label id="c2" hidden>Confirm password<input id="pw2" type="password" autocomplete="new-password"></label>
+<label class="chk"><input type="checkbox" id="see"> Show password</label><button class="blue" id="go">Log in</button> <button type="button" id="fg">Forgot password?</button></form>
 <div id="me"><h3>Player profile</h3><input id="nm" maxlength="12" placeholder="Player name" aria-label="Player name"><p id="info"></p><button class="blue" id="save">Save profile</button> <button id="bye">Log out</button></div>
 <p id="msg" role="status"></p><button id="close">Close</button>
 </dialog>
 <script src="config.js"></script>
+<script src="fb.js"></script>
 <script>
 const $=i=>document.getElementById(i),get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 const K='stroke="#16304f" stroke-width="5" stroke-linejoin="round"';
 const extra={cape:'<path d="M60 100L8 118l52 24" fill="#ff4d6d"/>',cap:`<path d="M58 70Q105 20 152 70h24v14H58z" fill="#e8423f" ${K}/>`,ears:`<g fill="#ff5d8f" ${K}><rect x="70" y="4" width="22" height="66" rx="11"/><rect x="116" y="4" width="22" height="66" rx="11"/></g>`,horns:`<path d="M62 74L56 20l40 36zM148 74l6-54-40 36z" fill="#c2361b" ${K}/>`,antenna:`<path d="M105 55V22" ${K}/><circle cx="105" cy="18" r="13" fill="#ff4fd8" ${K}/>`};
 const hero=(c,h)=>`<svg viewBox="0 0 200 220" aria-hidden="true"><ellipse cx="105" cy="204" rx="62" ry="12" fill="#16304f33"/>${h==='cape'?extra.cape:''}<g fill="${c}" ${K}><rect x="72" y="160" width="20" height="34" rx="8"/><rect x="118" y="160" width="20" height="34" rx="8"/><rect x="55" y="52" width="100" height="120" rx="36"/></g>${h==='cape'?'':extra[h]}<rect x="95" y="84" width="62" height="42" rx="18" fill="#10253f"/><rect x="128" y="94" width="12" height="22" rx="5" fill="#fff"/></svg>`;
 const cast=[['Dash','#ffd23f','cape','Never looks back'],['Pip','#5fd6a8','cap','Jumps first, thinks later'],['Blaze','#ff8a5c','horns','Likes it too hot'],['Bun','#9db8ff','ears','Hears blades coming'],['Orbit','#b79cf5','antenna','Came from the void']];
-function pick(i){const[n,c,h]=cast[i];$('star').innerHTML=hero(c,h);[...$('cast').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));try{localStorage.setItem('nope-hero',i)}catch(e){}}
+function pick(i){const[n,c,h]=cast[i];$('star').innerHTML=hero(c,h);[...$('cast').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));try{localStorage.setItem('nope-hero',i)}catch(e){}setTimeout(()=>{if(db&&user)sync()})}
 cast.forEach(([n,c,h,d],i)=>{const b=document.createElement('button');b.innerHTML=`${hero(c,h)}<b>${n}</b><small>${d}</small>`;b.onclick=()=>pick(i);$('cast').appendChild(b);$('crew').innerHTML+=hero(c,h)});
 pick(+get('nope-hero',0)||0);
 const saw=Array.from({length:24},(_,i)=>{const r=i%2?52:74,a=i*Math.PI/12;return[100+r*Math.cos(a),90+r*Math.sin(a)]}).join(' ');
 const face='<g fill="#10253f"><circle cx="82" cy="92" r="8"/><circle cx="118" cy="92" r="8"/></g><path d="M78 118q22-16 44 0" fill="none" stroke="#10253f" stroke-width="6"/>';
 [['Buzz','The rolling saw',`<polygon points="${saw}" fill="#eeebfa" ${K}/>`],['Chop','The falling blade',`<path d="M100 0v40" ${K}/><path d="M50 40h100v90L50 165z" fill="#d8d3ea" ${K}/>`],['Spikes','Hide until you are close',`<path d="M25 160L55 50l20 70 25-100 25 100 20-70 30 110z" fill="#ff8fa3" ${K}/>`]].forEach(([n,d,art])=>$('foes').innerHTML+=`<div class="card" style="text-align:center"><svg viewBox="0 0 200 180" aria-hidden="true">${art}<g transform="translate(0 ${n==='Spikes'?30:0})">${face}</g></svg><b>${n}</b><small>${d}</small></div>`);
+[['Gloomy','Floats straight at you','<path d="M50 170V80a50 50 0 0 1 100 0v90l-17-18-17 18-16-18-17 18-16-18z" fill="#f4f0ff" '+K+'/>'],['Boomer','Sleeps, then explodes','<path d="M100 45V20" '+K+'/><circle cx="100" cy="105" r="62" fill="#8fa3c4" '+K+'/>']].forEach(([n,d,art])=>$('foes').innerHTML+=`<div class="card" style="text-align:center"><svg viewBox="0 0 200 180" aria-hidden="true">${art}${face}</svg><b>${n}</b><small>${d}</small></div>`);
 $('tk').textContent='NOPE RUN ★ '.repeat(24);
 let me={};try{me=JSON.parse(get('nope-me','{}'))}catch(e){}
 const best=+get('nope-endless',0)||0;
@@ -115,18 +134,27 @@ names.forEach((n,i)=>{const[x,y]=at(i),open=best>=i*150;h+=`<g opacity="${open?1
 const [px,py]=at(Math.min(4,best/150|0));
 h+=`<g class="you"><path d="M${px} ${py}l-20-34a24 24 0 1 1 40 0z" fill="#ffd23f" stroke="#16304f" stroke-width="5"/><circle cx="${px}" cy="${py-46}" r="8" fill="#16304f"/></g>`;
 $('map').innerHTML=h;$('prog').textContent=`Your best is ${best} m. Each world is 150 m.`;
-const C=window.CONFIG||{};let db,user;
+let db,user;
 const say=t=>$('msg').textContent=t;
-function show(){$('out').hidden=!!user;$('me').hidden=!user;$('acct').textContent=user?'My profile':'Log in';if(user){$('nm').value=user.user_metadata.name||me.name||'';$('info').textContent=`${user.email}. Friend code ${me.id||'appears after your first game'}. Best ${best} m.`}}
-async function board(){const{data,error}=await db.from('scores').select('name,best').order('best',{ascending:false}).limit(10);if(error||!data.length){$('board').textContent=error?'Leaderboard unavailable. Check the setup guide.':'No scores yet.';return}$('board').replaceChildren(...data.map(r=>{const l=document.createElement('li');l.textContent=`${r.name}: ${r.best} m`;return l}))}
-async function sync(){if(!user)return;const name=user.user_metadata.name||me.name||'Runner';me.name=name;try{localStorage.setItem('nope-me',JSON.stringify(me))}catch(e){}
-const{data}=await db.from('scores').select('best').eq('id',user.id).maybeSingle();const{error}=await db.from('scores').upsert({id:user.id,name,best:Math.max(best,data?data.best:0)});if(error)say(error.message);board()}
-if(C.url&&C.key){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=()=>{db=supabase.createClient(C.url,C.key);db.auth.onAuthStateChange((e,x)=>{user=x&&x.user;show();setTimeout(sync)});board()};s.onerror=()=>say('Could not reach the login service.');document.head.appendChild(s)}
-async function auth(kind){if(!db)return say('Login is not switched on yet. Follow SETUP.txt.');const email=$('em').value.trim(),password=$('pw').value;if(!email||password.length<8)return say('Enter your email and a password of 8 or more.');say('Please wait...');
-const{data,error}=await db.auth[kind]({email,password});say(error?error.message:data.session?'You are in.':'Check your email to confirm your account.')}
-$('in').onclick=()=>auth('signInWithPassword');$('up').onclick=()=>auth('signUp');
-$('bye').onclick=()=>db.auth.signOut();
-$('save').onclick=async()=>{const name=$('nm').value.trim();if(!name)return say('Type a player name.');const{data,error}=await db.auth.updateUser({data:{name}});if(error)return say(error.message);user=data.user;await sync();say('Profile saved.')};
+function show(){$('out').hidden=!!user;$('me').hidden=!user;$('acct').replaceChildren(...(user?[icon(+get('nope-hero',0)),' '+(user.displayName||me.name||'Runner')]:['Log in']));if(user){$('nm').value=user.displayName||me.name||'';$('info').textContent=`${user.email}. Friend code ${me.id||'appears after your first game'}. Best ${best} m.`}}
+function icon(h){const e=document.createElement('span');e.className='pf';e.textContent=['🟡','🧢','😈','🐰','👾'][h]||'🟡';e.style.background=['#ffd23f','#5fd6a8','#ff8a5c','#9db8ff','#b79cf5'][h]||'#ffd23f';return e}
+function board(){db.collection('scores').orderBy('best','desc').limit(20).onSnapshot(q=>{const rows=q.docs.map(d=>({id:d.id,...d.data()}));if(!rows.length){$('board').textContent='No scores yet.';return}
+$('board').replaceChildren(...rows.map((r,i)=>{const l=document.createElement('li'),n=document.createElement('b'),m=document.createElement('span'),mine=user&&r.id===user.uid;l.className=mine?'mine':'';n.textContent=r.name+(mine?' (you)':'');m.textContent=r.best+' m';l.append(['🥇','🥈','🥉'][i]||i+1+'.',icon(r.hero),n,m);return l}))},()=>{$('board').textContent='Leaderboard unavailable. Check your Firestore rules.'})}
+async function sync(){if(!user)return;const owner=get('nope-owner',''),local=!owner||owner===user.uid?best:0;me.name=user.displayName||me.name||'Runner';
+try{localStorage.setItem('nope-me',JSON.stringify(me));if(!owner)localStorage.setItem('nope-owner',user.uid)}catch(e){}
+try{if(!user.displayName)await user.updateProfile({displayName:me.name.slice(0,12)});await FB.save(+get('nope-hero',0),local);show();board()}catch(e){say(e.message)}}
+const off='Login is not switched on yet. Follow SETUP.txt.';
+let auth;FB.ready().then(x=>{db=x.db;auth=x.auth;auth.onAuthStateChanged(u=>{user=u;show();sync();board()})}).catch(e=>{if(e.message!=='off')say('Could not reach the login service.')});
+let mode='signInWithEmailAndPassword';
+function tab(up){mode=up?'createUserWithEmailAndPassword':'signInWithEmailAndPassword';$('c2').hidden=!up;$('fg').hidden=up;$('ttl').textContent=up?'Create your account':'Welcome back';$('go').textContent=up?'Sign up':'Log in';$('pw').autocomplete=up?'new-password':'current-password';$('t1').setAttribute('aria-pressed',!up);$('t2').setAttribute('aria-pressed',up);say('')}
+$('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
+$('see').onchange=e=>$('pw').type=$('pw2').type=e.target.checked?'text':'password';
+$('out').onsubmit=async e=>{e.preventDefault();const email=$('em').value.trim(),password=$('pw').value;
+if(!/^\S+@\S+\.\S+$/.test(email))return say('Enter a valid email.');if(password.length<8)return say('Password needs 8 or more characters.');if(mode==='signUp'&&password!==$('pw2').value)return say('Passwords do not match.');
+if(!auth)return say(off);$('go').disabled=true;say('Please wait...');try{await auth[mode](email,password);say('You are in.')}catch(x){say(x.message.replace('Firebase: ',''))}$('go').disabled=false};
+$('fg').onclick=async()=>{const email=$('em').value.trim();if(!email)return say('Type your email first.');if(!auth)return say(off);try{await auth.sendPasswordResetEmail(email);say('Check your email for a reset link.')}catch(x){say(x.message.replace('Firebase: ',''))}};
+$('bye').onclick=()=>auth.signOut();
+$('save').onclick=async()=>{const name=$('nm').value.trim();if(!name)return say('Type a player name.');try{await user.updateProfile({displayName:name})}catch(x){return say(x.message)}await sync();say('Profile saved.')};
 $('acct').onclick=()=>{show();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();show();
 </script>
 </body>

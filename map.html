@@ -1,0 +1,36 @@
+<!doctype html><title>Nope Run: live map</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap"><link rel="stylesheet" href="style.css">
+<p><a class="btn" href="index.html">Home</a> <a class="btn" href="profile.html">Profile</a></p>
+<div class="card"><h1>Live map</h1><div class="mapwrap"><div id="map">Turn on your location to appear.</div><div><h2>In this room</h2><div id="who2"><p>Nobody yet</p></div><button id="me2">Find me</button> <button id="all">Show everyone</button></div></div>
+<p><button class="blue" id="share">Share my location</button> <button id="stop">Stop sharing</button></p>
+<label><input type="checkbox" id="exact" style="display:inline;width:auto;min-height:0"> Show my exact spot (off means roughly 1 km)</label>
+<p>Only people in your room see you. Share with friends you know.</p>
+<p id="code">------</p><button id="copy">Copy code</button> <button id="host">Host a map room</button><input id="fc" maxlength="6" placeholder="Friend's code" aria-label="Friend code"><button id="join">Join</button><p id="net" role="status"></p></div>
+<script>
+const $=i=>document.getElementById(i),say=t=>$('net').textContent=t;
+let me={};try{me=JSON.parse(localStorage.getItem('nope-me'))||{}}catch(e){}
+me.id=me.id||Math.random().toString(36).slice(2,8).toUpperCase();
+let peer,links=[],watch=null,map,last;const pins={};
+const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function ready(){if(map)return true;try{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);await js('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js')}catch(e){say('The map cannot load here. Use your hosted copy with internet on.');return false}
+if(map)return true;$('map').textContent='';map=L.map('map').setView([10,10],2);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);return true}
+const seen={};
+function list(){const mine=seen[me.id],km=m=>{const r=Math.PI/180,a=Math.sin((m.lat-mine.lat)*r/2)**2+Math.cos(m.lat*r)*Math.cos(mine.lat*r)*Math.sin((m.lon-mine.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+const rows=Object.values(seen).map(m=>{const p=document.createElement('p'),a=document.createElement('b'),b=document.createElement('span');a.textContent=m.id===me.id?'you':String(m.name||m.id).slice(0,12);b.textContent=m.id===me.id?'here':mine?'about '+km(m).toFixed(km(m)<10?1:0)+' km':'online';p.append(a,b);p.onclick=()=>map.flyTo([m.lat,m.lon],13);return p});
+$('who2').replaceChildren(...rows);if(!rows.length)$('who2').textContent='Nobody yet'}
+function drop(id){delete seen[id];list();if(pins[id]){pins[id].remove();delete pins[id]}}
+function show(m){if(!map||!isFinite(m.lat)||!isFinite(m.lon))return;seen[m.id]=m;list();if(pins[m.id])return pins[m.id].setLatLng([m.lat,m.lon]);const e=document.createElement('div'),i=document.createElement('i'),n=document.createElement('span');i.style.background='hsl('+(+m.hue||0)+' 80% 55%)';n.textContent=m.id===me.id?'you':String(m.name||m.id).slice(0,12);e.append(document.createElement('b'),i,n);pins[m.id]=L.marker([m.lat,m.lon],{icon:L.divIcon({html:e,className:'pin',iconAnchor:[0,40]})}).addTo(map)}
+const send=(m,skip)=>links.forEach(c=>c!==skip&&c.open&&c.send(m));
+function wire(c,hosting){c.on('open',()=>{links.push(c);say('Connected.');if(last)c.send(last)});c.on('data',async m=>{if(!m||typeof m.id!=='string')return;if(m.full)return say('That room is full.');if(m.gone)drop(m.id);else if(await ready())show(m);if(hosting)send(m,c)});c.on('close',()=>links=links.filter(o=>o!==c))}
+async function room(friend){say('Connecting...');try{if(!window.Peer)await js('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){return say('Online rooms need internet.')}
+if(peer)peer.destroy();links=[];const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');peer=friend?new Peer():new Peer('nopemap-'+code);
+peer.on('error',()=>say('Could not connect. Check the code and use your hosted copy.'));
+peer.on('open',()=>friend?wire(peer.connect('nopemap-'+friend),false):($('code').textContent=code,say('Room is open. Send the code to friends.')));
+if(!friend)peer.on('connection',c=>links.length<7?wire(c,true):c.close())}
+$('copy').onclick=()=>navigator.clipboard.writeText($('code').textContent).then(()=>say('Copied'),()=>{});
+$('me2').onclick=()=>seen[me.id]&&map.flyTo([seen[me.id].lat,seen[me.id].lon],14);
+$('all').onclick=()=>{const a=Object.values(seen).map(m=>[m.lat,m.lon]);if(a.length)map.flyToBounds(a,{padding:[40,40],maxZoom:13})};
+$('host').onclick=()=>room();$('join').onclick=()=>{const f=$('fc').value.trim().toUpperCase();f.length===6?room(f):say('Enter the 6 character code.')};
+$('share').onclick=async()=>{if(!navigator.geolocation)return say('This browser has no location.');if(watch!==null||!await ready())return;
+watch=navigator.geolocation.watchPosition(p=>{const r=v=>$('exact').checked?v:Math.round(v*100)/100;last={id:me.id,name:me.name,hue:me.hue,lat:r(p.coords.latitude),lon:r(p.coords.longitude)};const first=!pins[me.id];show(last);if(first)map.setView([last.lat,last.lon],13);send(last)},()=>say('Location was blocked. Allow it in your browser settings.'),{enableHighAccuracy:true})};
+$('stop').onclick=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;last=null;drop(me.id);send({id:me.id,gone:1});say('You are hidden.')};
+</script>
