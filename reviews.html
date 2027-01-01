@@ -1,0 +1,22 @@
+<!doctype html><title>Nope Run: reviews</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap"><link rel="stylesheet" href="style.css">
+<style>
+body{background:radial-gradient(circle at 20% 0,#3b2a7a,#0b1730 60%) fixed;color:#e8fbff}
+.card{background:#ffffff12;border:1px solid #6ee7ff66;box-shadow:0 0 34px #22d3ee33;color:#e8fbff;backdrop-filter:blur(14px)}.card:hover{box-shadow:0 0 44px #22d3ee66}
+#avg{font:800 64px Unbounded,system-ui;text-align:center;margin:0}
+#stars button{font-size:30px;background:none;border:0;color:#4b5c85;padding:0 6px}#stars button.on{color:#ffd23f;text-shadow:0 0 14px #ffd23f}
+textarea{width:100%;box-sizing:border-box;min-height:90px;border-radius:18px;padding:12px;font:16px Manrope,system-ui;margin:10px 0}
+</style>
+<p><a class="btn" href="index.html">Home</a> <a class="btn" href="hub.html">Map Room</a></p>
+<div class="card"><h1>Player reviews</h1><p id="avg">–</p><p id="count" style="text-align:center">Go online to load reviews.</p></div>
+<div class="card"><h2>Rate your run</h2><div id="stars"></div><textarea id="tx" maxlength="300" aria-label="Your review" placeholder="What made you rage or laugh?"></textarea><button class="blue" id="post">Post review</button> <span id="msg" role="status"></span></div>
+<div id="list"></div>
+<script src="fb.js"></script><script src="account.js"></script>
+<script>
+const $=i=>document.getElementById(i);let n=5,db,user;
+const paint=()=>[...$('stars').children].forEach((b,i)=>b.className=i<n?'on':'');
+for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent='★';b.setAttribute('aria-label',i+' stars');b.onclick=()=>{n=i;paint()};$('stars').append(b)}paint();
+FB.ready().then(x=>{db=x.db;x.auth.onAuthStateChanged(u=>user=u);db.collection('reviews').orderBy('at','desc').limit(100).onSnapshot(s=>{const r=s.docs.map(d=>d.data());$('avg').textContent=r.length?(r.reduce((a,b)=>a+b.stars,0)/r.length).toFixed(1):'–';$('count').textContent=r.length+' review'+(r.length===1?'':'s')+(r.length===100?' (latest)':'');
+$('list').replaceChildren(...r.map(v=>{const c=document.createElement('div'),h=document.createElement('b'),p=document.createElement('p');c.className='card';h.textContent='★'.repeat(v.stars)+'  '+v.name;p.textContent=v.text;c.append(h,p);return c}))},()=>$('msg').textContent='Publish the new Firestore rules.')}).catch(()=>{});
+$('post').onclick=async()=>{const text=$('tx').value.trim();if(!user)return $('msg').textContent='Log in on the Home page first.';if(!text)return $('msg').textContent='Write a few words.';
+try{await db.collection('reviews').doc(user.uid).set({name:(user.displayName||'Runner').slice(0,12),stars:n,text,at:Date.now()});$('msg').textContent='Posted. Posting again edits it.';$('tx').value=''}catch(e){$('msg').textContent='Could not post. Check the rules and your internet.'}};
+</script>

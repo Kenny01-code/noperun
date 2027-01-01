@@ -2,7 +2,7 @@
 (()=>{
 let room,mine,uid,last=0;
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function leave(){if(room)room.child('players').off();if(mine)mine.remove().catch(()=>{});room=mine=null;links=[];for(const k in pals)delete pals[k]}
+function leave(){if(window.offRoom)offRoom();if(room)room.child('players').off();if(mine)mine.remove().catch(()=>{});room=mine=null;links=[];for(const k in pals)delete pals[k]}
 go=async function(friend){
   try{
     say('Connecting...');
@@ -27,15 +27,15 @@ go=async function(friend){
     room=ref;mine=ref.child('players/'+uid);
     mine.onDisconnect().remove();
     MAP=Math.min(7,(track/10|0)%10);GOAL=track%10?1000:0;start(track);
-    links=[{open:true,send(m){const now=Date.now();if(now-last<100||!mine)return;last=now;
-      mine.set({name:String(me.name||user.displayName||'Runner').slice(0,12),h:m.h,x:Math.round(m.x),y:Math.round(m.y),d:Math.round(m.d),t:now}).catch(()=>{})}}];
+    links=[{open:true,send(m){const now=Date.now();if(now-last<100||!mine||state==='watch')return;last=now;
+      mine.set({name:String(me.name||user.displayName||'Runner').slice(0,12),h:m.h,col:window.SKIN||'',x:Math.round(m.x),y:Math.round(m.y),d:Math.round(m.d),t:now}).catch(()=>{})}}];
     ref.child('players').on('value',snap=>{
       const all=snap.val()||{};
       for(const k in pals)if(!all[k])delete pals[k];
       for(const k in all){const q=all[k];if(k===uid||!isFinite(q.x)||!isFinite(q.y)||!isFinite(q.d))continue;
-        pals[k]=Object.assign(pals[k]||{},{name:String(q.name).slice(0,12),h:[0,1,2,3,4].includes(q.h)?q.h:0,hue:(q.h||0)*70,x:q.x,y:q.y,d:q.d,seen:Date.now()})}
+        pals[k]=Object.assign(pals[k]||{},{name:String(q.name).slice(0,12),h:[0,1,2,3,4].includes(q.h)?q.h:0,col:/^#[0-9a-f]{6}$/i.test(q.col)?q.col:'',hue:(q.h||0)*70,x:q.x,y:q.y,d:q.d,seen:Date.now()})}
     },()=>say('Database blocked. Publish the rules in Firebase.'));
-    if(!friend)$('uid').textContent=code;
+    if(!friend)$('uid').textContent=code;if(window.onRoom)onRoom(ref,uid);
     say(friend?'Joined. Press Close, then Jump.':'Room open. Send this code to friends.');
   }catch(e){say(/permission/i.test(e.message)?'Database blocked. Publish the rules in Firebase.':'Could not connect. Check your internet and databaseURL.')}
 };

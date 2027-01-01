@@ -13,14 +13,15 @@
 [hidden]{display:none}
 </style>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
-<p><a class="btn" href="index.html">Home</a> <a class="btn" href="profile.html">Profile</a> <a class="btn" href="map.html">Live map</a></p>
+<p><a class="btn" href="index.html">Home</a> <a class="btn" href="profile.html">Profile</a> <a class="btn" href="map.html">Live map</a> <a class="btn" href="reviews.html">Reviews</a></p>
 <div class="card" id="win" hidden><h1>Summit reached</h1><strong id="me"></strong><p id="how"></p></div>
 <h1>Map Room</h1>
+<div id="extra"></div>
 <div class="card"><h2>1. Choose your map</h2><div class="maps" id="maps"></div></div>
 <div class="card"><h2>2. Choose your run</h2><div class="pick" id="mode"><button data-v="0">Endless, no limit</button><button data-v="1">Summit, survive 1000 m</button></div>
 <h2>3. Who is playing</h2><div class="pick" id="who"><button data-v="0">Just me</button><button data-v="1">With friends</button></div><button class="blue" id="go">Start run</button></div>
 <div class="card"><h2>Survivors' Summit</h2><p>Players whose saved best is 1000 m or more.</p><div id="hall">Log in and go online to see the survivors.</div></div>
-<script src="fb.js"></script><script src="account.js"></script>
+<script src="fb.js"></script><script src="account.js"></script><script src="shop.js"></script>
 <script>
 const $=i=>document.getElementById(i),pick={maps:0,mode:0,who:0};
 const M=[['Blue Sky','#8cc8ff','#1f7ed8'],['Mint Valley','#7fdcc8','#138a72'],['Peach Peaks','#ffab8a','#c7452f'],['Frost Bay','#9db8ff','#3f57b8'],['Candy Dusk','#b79cf5','#6a3fb0'],['Moon Base','#1b2347','#8f9ac4'],['Sunset Desert','#ff8f6b','#b5562f'],['Deep Ocean','#0b5c86','#8fe3e0']];

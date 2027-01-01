@@ -144,6 +144,7 @@ if(p.y>560&&state==='play'){inv=0;die()}
 if(state!=='play')return;
 const z=zone(),was=dist/150|0;dist=Math.max(dist,(p.x-60)/20);
 if(GOAL&&dist>=GOAL){state='won';tease('YOU SURVIVED');try{localStorage.setItem('nope-endless',Math.max(best,GOAL));const q=JSON.parse(localStorage.getItem('nope-stats')||'{}');q.runs=(q.runs||0)+1;q.coins=(q.coins||0)+score;localStorage.setItem('nope-stats',JSON.stringify(q))}catch(e){}
+if(links.length){submit(GOAL);state='watch';tease('YOU WON. TAP WATCH');return}
 Promise.race([submit(GOAL),new Promise(r=>setTimeout(r,2500))]).finally(()=>location.href='hub.html?won='+lives);return}if((dist/150|0)!==was){flash=.6;banner=2;tease('STAGE CLEARED. IT GETS WORSE');safe=p.x;beep(440,.6,'triangle',.6,1760)}
 cam=p.x-CX;grow()}
 function box(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()}
@@ -183,7 +184,7 @@ if(h.k==='wall'&&h.up>0){box(h.x,F-h.up,24,h.up,'#c7264a',5);text('no',h.x+12,F-
 if(h.k==='blade'){box(h.x+22,0,6,h.y,'#8d86a8');box(h.x,h.y,50,66,grad(h.y,h.y+66,mid,'#d8d3ea'),6);poly('#f7f5ff',h.x,h.y+64,h.x+50,h.y+64,h.x,h.y+90)}
 if(h.k==='saw'&&h.on){const v=[];for(let i=0;i<28;i++){const r=i%2?16:25,an=i*Math.PI/14-t*14;v.push(h.x+Math.cos(an)*r,F-22+Math.sin(an)*r)}poly('#eeebfa',...v);box(h.x-6,F-28,12,12,'#ff3b63',6)}
 glow(edge,0)}
-if(state!=='over'&&!(inv>0&&(t*12|0)%2)){drawHero(p.x,p.y,HAT(z),hero,p.sq,p.ground&&!key.b,edge);if(links.length)text('you',p.x+11,p.y-26,14,'#ffd23f')}
+if(state!=='over'&&state!=='watch'&&!(inv>0&&(t*12|0)%2)){drawHero(p.x,p.y,HAT(z),hero,p.sq,p.ground&&!key.b,edge);if(links.length)text('you',p.x+11,p.y-26,14,'#ffd23f')}
 for(const f of FX){g.globalAlpha=f.a;box(f.x,f.y,5,5,f.c,2)}g.globalAlpha=1;g.restore();
 const HW=VW<640?150:220,RX=VW-14-HW;g.save();g.translate(0,Math.max(0,-OY/S));card(14,12,HW,54);text(`${dist|0} m`,14+HW*.33,48,26);text(`★ ${score}`,14+HW*.78,46,18,'#ffd23f');
 const mx=VW<800?14:VW/2-100,my=VW<800?74:12;card(mx,my,200,38);text(name,mx+100,my+25,17);
@@ -191,7 +192,7 @@ card(RX,12,HW,58);text('♥'.repeat(lives),RX+HW/2,37,20,'#ff4d6d');text(`best $
 if(banner>0&&state==='play')text(`Stage ${(dist/150|0)+1}`,VW/2,200,64);
 if(ttl>0&&state!=='over'&&!paused)text(tt,VW/2,250+Math.sin(ttl*30)*4,34,'#ffd23f');
 if(flash>0){g.globalAlpha=flash*.5;box(0,-OY/S,VW,innerHeight/S,'#fff');g.globalAlpha=1}
-if(paused||state!=='play'){box(0,-OY/S,VW,innerHeight/S,'#a6d4ffd9');text(paused?'Paused':state==='over'?'Chopped':'NOPE RUN',VW/2,240,76);text(paused?'Press Resume':state==='over'?`${dist|0} m and ${score} coins. Jump to run again`:'Endless traps, 5 worlds, 3 hearts. Press jump.',VW/2,295,21)}}
+if(paused||(state!=='play'&&state!=='watch')){box(0,-OY/S,VW,innerHeight/S,'#a6d4ffd9');text(paused?'Paused':state==='over'?'Chopped':'NOPE RUN',VW/2,240,76);text(paused?'Press Resume':state==='over'?`${dist|0} m and ${score} coins. Jump to run again`:'Endless traps, 5 worlds, 3 hearts. Press jump.',VW/2,295,21)}}
 const base=draw;draw=()=>{base();box(0,510,VW,30,'#111');g.font='900 17px system-ui';g.fillStyle='#fff';g.textAlign='left';const o=performance.now()/25%160;for(let i=0;i<VW/160+2;i++)g.fillText('NOPE RUN',i*160-o,531)};
 let maxD=1.5,slow=0;
 function fit(){const c=$('c'),w=innerWidth||document.documentElement.clientWidth||960,h=innerHeight||document.documentElement.clientHeight||540;D=Math.min(maxD,devicePixelRatio||1);
@@ -218,7 +219,7 @@ if(!friend)peer.on('connection',c=>links.length<7?wire(c,true):c.on('open',()=>{
 $('host').onclick=()=>go();$('join').onclick=()=>{const f=$('fc').value.trim().toUpperCase();f.length===6?go(f):say('Enter the 6 character code.')};
 setInterval(()=>{const m={id:me.id,h:HAT(0),name:me.name||me.id,hue:me.hue,x:p.x,y:p.y,d:dist};links.forEach(c=>c.open&&c.send(m))},80);
 const solo=draw;draw=()=>{solo();const t=performance.now()/1000,list=Object.values(pals).filter(q=>Date.now()-q.seen<4000);
-g.save();g.translate(-cam,0);for(const q of list){q.sx=q.sx===undefined?q.x:q.sx+(q.x-q.sx)*.2;const x=q.sx-cam;if(x>-30&&x<VW+30){drawHero(q.sx,q.y,q.h,HC[q.h],0,Math.abs(q.x-q.sx)>1,'#fff');text(q.name,q.sx+11,q.y-26,14)}}
+g.save();g.translate(-cam,0);for(const q of list){q.sx=q.sx===undefined?q.x:q.sx+(q.x-q.sx)*.2;const x=q.sx-cam;if(x>-30&&x<VW+30){drawHero(q.sx,q.y,q.h,q.col||HC[q.h],0,Math.abs(q.x-q.sx)>1,'#fff');text(q.name,q.sx+11,q.y-26,14)}}
 g.restore();if(!links.length&&!list.length)return;
 const all=[...list,{name:'you',hue:me.hue,d:dist}].sort((a,b)=>b.d-a.d),lead=Math.max(150,all[0].d),w=Math.min(520,VW-40),x0=VW/2-w/2,y0=VW<800?150:92;
 box(x0-12,y0-22,w+24,48+all.length*18,'#ffffffee',18);box(x0,y0,w,8,'#16304f',4);
@@ -242,6 +243,8 @@ reset();let last=performance.now(),acc=0;
 requestAnimationFrame(function loop(now){requestAnimationFrame(loop);if(!$('c').width||Math.abs($('c').width-Math.floor((innerWidth||960)*D))>2)fit();const gap=now-last;if(state==='play'&&!paused&&maxD>1){slow=gap>22&&gap<200?slow+1:Math.max(0,slow-1);if(slow>40){maxD=1;fit()}}acc+=Math.min(.1,gap/1000);last=now;while(acc>=1/120){step(1/120);acc-=1/120}try{draw()}catch(e){console.error(e);g.restore()}});
 </script>
 <script src="online.js"></script>
+<script src="social.js"></script>
+<script src="extras.js"></script>
 <script>if(Q.get("friends"))$("on").click()</script>
 </body>
 </html>
