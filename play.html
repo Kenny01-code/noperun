@@ -115,7 +115,7 @@ if(lives<1){state='over';submit(dist|0);try{const q=JSON.parse(localStorage.getI
 let x=safe;cam=x-CX;haz.forEach(h=>{if(h.x0){h.on=0;h.boom=0;h.up=0;h.y=h.k==='ghost'?F-18:h.k==='liar'?F-24:-40;h.x=h.x0;h.d=rnd(90,h.k==='fall'?180:125)}if(h.k==='ambush'||h.k==='slide'){if(!h.on&&p.x>h.x-h.d){h.on=1;beep(1200,.12,'sawtooth',.3,200)}if(h.on){h.up=Math.min(24,h.up+300*dt);if(h.k==='slide')h.x=Math.max(h.x0-70,h.x-90*dt);if(hit(h.x+5,F-h.up,34,h.up))die()}}
 if(h.k==='fall'){if(!h.on&&p.x>h.x-h.d){h.on=1;beep(1600,.45,'sine',.5,120)}if(h.on){h.y=Math.min(F-30,h.y+1000*dt);if(hit(h.x+8,h.y+4,28,26))die()}}
 if(h.k==='drop'){h.on=0;h.s.y=F}if(h.k==='saw'&&h.on){h.on=0;h.x=h.at+620}});spawn(x);inv=1.5}
-function press(k,v){if(k==='j'&&v&&!key.j){if(state!=='play'){if(state==='over')reset();state='play';beep(523,.2,'square',.5,1046)}else p.buffer=.12}key[k]=v}
+function press(k,v){if(k==='j'&&v&&!key.j){if(state==='watch')return;if(state!=='play'){if(state==='over')reset();state='play';beep(523,.2,'square',.5,1046)}else p.buffer=.12}key[k]=v}
 function step(dt){
 if(paused)return;shake*=.9;flash-=dt;ttl-=dt;banner-=dt;
 for(const f of FX){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt;f.a-=dt*1.6}FX=FX.filter(f=>f.a>0);
@@ -144,7 +144,7 @@ if(p.y>560&&state==='play'){inv=0;die()}
 if(state!=='play')return;
 const z=zone(),was=dist/150|0;dist=Math.max(dist,(p.x-60)/20);
 if(GOAL&&dist>=GOAL){state='won';tease('YOU SURVIVED');try{localStorage.setItem('nope-endless',Math.max(best,GOAL));const q=JSON.parse(localStorage.getItem('nope-stats')||'{}');q.runs=(q.runs||0)+1;q.coins=(q.coins||0)+score;localStorage.setItem('nope-stats',JSON.stringify(q))}catch(e){}
-if(links.length){submit(GOAL);state='watch';tease('YOU WON. TAP WATCH');return}
+if(links.length){submit(GOAL);state='watch';return}
 Promise.race([submit(GOAL),new Promise(r=>setTimeout(r,2500))]).finally(()=>location.href='hub.html?won='+lives);return}if((dist/150|0)!==was){flash=.6;banner=2;tease('STAGE CLEARED. IT GETS WORSE');safe=p.x;beep(440,.6,'triangle',.6,1760)}
 cam=p.x-CX;grow()}
 function box(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()}
@@ -221,7 +221,7 @@ setInterval(()=>{const m={id:me.id,h:HAT(0),name:me.name||me.id,hue:me.hue,x:p.x
 const solo=draw;draw=()=>{solo();const t=performance.now()/1000,list=Object.values(pals).filter(q=>Date.now()-q.seen<4000);
 g.save();g.translate(-cam,0);for(const q of list){q.sx=q.sx===undefined?q.x:q.sx+(q.x-q.sx)*.2;const x=q.sx-cam;if(x>-30&&x<VW+30){drawHero(q.sx,q.y,q.h,q.col||HC[q.h],0,Math.abs(q.x-q.sx)>1,'#fff');text(q.name,q.sx+11,q.y-26,14)}}
 g.restore();if(!links.length&&!list.length)return;
-const all=[...list,{name:'you',hue:me.hue,d:dist}].sort((a,b)=>b.d-a.d),lead=Math.max(150,all[0].d),w=Math.min(520,VW-40),x0=VW/2-w/2,y0=VW<800?150:92;
+const all=[...list,{name:'you',hue:me.hue,d:state==='watch'?window.MYD||0:dist}].sort((a,b)=>b.d-a.d),lead=Math.max(150,all[0].d),w=Math.min(520,VW-40),x0=VW/2-w/2,y0=VW<800?150:92;
 box(x0-12,y0-22,w+24,48+all.length*18,'#ffffffee',18);box(x0,y0,w,8,'#16304f',4);
 for(let m=0;m<=lead;m+=150){const x=x0+m/lead*w;box(x-5,y0-1,10,10,W[(MAP+m/150)%W.length][5],5)}
 all.forEach((q,i)=>{const x=x0+q.d/lead*w,c=`hsl(${q.hue} 80% 50%)`;box(x-7,y0-14+Math.sin(t*6+i)*2,14,16,c,6);text(`${i+1}. ${q.name}  ${q.d|0} m`,VW/2,y0+32+i*18,13,c)})};
@@ -245,6 +245,7 @@ requestAnimationFrame(function loop(now){requestAnimationFrame(loop);if(!$('c').
 <script src="online.js"></script>
 <script src="social.js"></script>
 <script src="extras.js"></script>
+<script src="ui.js"></script>
 <script>if(Q.get("friends"))$("on").click()</script>
 </body>
 </html>

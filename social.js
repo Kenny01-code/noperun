@@ -39,7 +39,8 @@ q('msgin').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){send(e.target.v
 q('msgin').onkeyup=e=>e.stopPropagation();
 // spectating: rebuild the same track around a friend and follow them
 const live=()=>Object.values(pals).filter(x=>Date.now()-x.seen<5000);
-function watch(){const a=live();if(!a.length)return fly('👀','No one else is running');const t=a[who++%a.length];reset();state='watch';cam=t.x-CX;dist=t.d;grow();window.watching=t;fly('👀','Watching '+t.name)}
+function watch(dir=1){const a=live().filter(x=>x.name!=='best run');if(!a.length)return fly('👀','No one else is running');who=(who+dir+a.length*100)%a.length;const t=a[who];reset();state='watch';cam=t.x-CX;dist=t.d;grow();window.watching=t;fly('👀','Watching '+t.name)}
+window.SOC={watch,send,live:()=>!!stream,mic:()=>{const t=stream&&stream.getAudioTracks()[0];if(t)t.enabled=!t.enabled;return!t||t.enabled}};
 q('bw').onclick=e=>{watch();e.target.blur()};
 const base=step;step=dt=>{base(dt);if(state==='watch'&&!paused){const a=live(),t=a.includes(window.watching)?window.watching:a[0];if(!t)return;window.watching=t;clock+=dt;const nx=cam+(t.x-CX-cam)*Math.min(1,dt*8);if(nx<cam-900){cam=nx;reset();state='watch';cam=nx}else cam=nx;dist=t.d;grow()}};
 })();
