@@ -113,6 +113,7 @@ dialog input{background:#f1f7ff;color:#10253f}
 <script src="config.js"></script>
 <script src="fb.js"></script>
 <script src="account.js"></script>
+<script>window.FB=window.FB||{ready:()=>Promise.reject(new Error('preview')),save:async()=>{}}</script>
 <script>
 const $=i=>document.getElementById(i),get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 const K='stroke="#16304f" stroke-width="5" stroke-linejoin="round"';
@@ -146,15 +147,16 @@ async function sync(){if(!user)return;const local=0;me.name=user.displayName||me
 try{localStorage.setItem('nope-me',JSON.stringify(me));}catch(e){}
 try{if(!user.displayName)await user.updateProfile({displayName:me.name.slice(0,12)});await FB.save(+get('nope-hero',0),local);show();board()}catch(e){say(e.message)}}
 const off='Login is not switched on yet. Follow SETUP.txt.';
-let auth;FB.ready().then(x=>{db=x.db;auth=x.auth;auth.onAuthStateChanged(u=>{user=u;show();sync();board()})}).catch(e=>{if(e.message!=='off')say('Could not reach the login service.')});
+let auth;async function connect(){say('Connecting...');try{const x=await FB.ready();db=x.db;auth=x.auth;return true}catch(e){say(e.message==='off'?off:e.message==='preview'?'Login works on your website, not in this preview.':'Could not reach Firebase. Check your internet and try again.');return false}}
+FB.ready().then(x=>{db=x.db;auth=x.auth;auth.onAuthStateChanged(u=>{user=u;show();sync();board()})}).catch(e=>{if(e.message!=='off')say('Could not reach the login service.')});
 let mode='signInWithEmailAndPassword';
 function tab(up){mode=up?'createUserWithEmailAndPassword':'signInWithEmailAndPassword';$('c2').hidden=!up;$('fg').hidden=up;$('ttl').textContent=up?'Create your account':'Welcome back';$('go').textContent=up?'Sign up':'Log in';$('pw').autocomplete=up?'new-password':'current-password';$('t1').setAttribute('aria-pressed',!up);$('t2').setAttribute('aria-pressed',up);say('')}
 $('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
 $('see').onchange=e=>$('pw').type=$('pw2').type=e.target.checked?'text':'password';
 $('out').onsubmit=async e=>{e.preventDefault();const email=$('em').value.trim(),password=$('pw').value;
 if(!/^\S+@\S+\.\S+$/.test(email))return say('Enter a valid email.');if(password.length<8)return say('Password needs 8 or more characters.');if(mode==='signUp'&&password!==$('pw2').value)return say('Passwords do not match.');
-if(!auth)return say(off);$('go').disabled=true;say('Please wait...');try{await auth[mode](email,password);say('You are in.')}catch(x){say(x.message.replace('Firebase: ',''))}$('go').disabled=false};
-$('fg').onclick=async()=>{const email=$('em').value.trim();if(!email)return say('Type your email first.');if(!auth)return say(off);try{await auth.sendPasswordResetEmail(email);say('Check your email for a reset link.')}catch(x){say(x.message.replace('Firebase: ',''))}};
+if(!auth&&!await connect())return;$('go').disabled=true;say('Please wait...');try{await auth[mode](email,password);say('You are in.')}catch(x){say(x.message.replace('Firebase: ',''))}$('go').disabled=false};
+$('fg').onclick=async()=>{const email=$('em').value.trim();if(!email)return say('Type your email first.');if(!auth&&!await connect())return;try{await auth.sendPasswordResetEmail(email);say('Check your email for a reset link.')}catch(x){say(x.message.replace('Firebase: ',''))}};
 $('bye').onclick=()=>auth.signOut();
 $('save').onclick=async()=>{const name=$('nm').value.trim();if(!name)return say('Type a player name.');try{await user.updateProfile({displayName:name})}catch(x){return say(x.message)}await sync();say('Profile saved.')};
 $('acct').onclick=()=>{show();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();show();
