@@ -21,12 +21,12 @@ go=async function(friend){
       const inside=(await ref.child('players').get()).val()||{};
       if(!inside[uid]&&Object.keys(inside).length>=8)return say('That room is full (8 players).');
     }else{
-      track=1+(Math.random()*1e9|0);
+      track=(1+(Math.random()*1e6|0))*100+MAP*10+(GOAL?1:0);
       await ref.child('seed').set(track);
     }
     room=ref;mine=ref.child('players/'+uid);
     mine.onDisconnect().remove();
-    start(track);
+    MAP=Math.min(7,(track/10|0)%10);GOAL=track%10?1000:0;start(track);
     links=[{open:true,send(m){const now=Date.now();if(now-last<100||!mine)return;last=now;
       mine.set({name:String(me.name||user.displayName||'Runner').slice(0,12),h:m.h,x:Math.round(m.x),y:Math.round(m.y),d:Math.round(m.d),t:now}).catch(()=>{})}}];
     ref.child('players').on('value',snap=>{

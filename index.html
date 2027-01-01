@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2718%27%20fill%3D%27%231f7ed8%27/%3E%3Cpath%20d%3D%27M18%2052V26a14%2014%200%200%201%2028%200v26z%27%20fill%3D%27%23ffd23f%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%274%27/%3E%3Ccircle%20cx%3D%2739%27%20cy%3D%2733%27%20r%3D%274%27%20fill%3D%27%2316304f%27/%3E%3Cpath%20d%3D%27M10%2056l7-13%207%2013%208-13%208%2013%207-13%207%2013z%27%20fill%3D%27%23fff%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%273%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap">
 <meta name="color-scheme" content="only light">
+<link rel="manifest" href="manifest.json"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -82,7 +83,7 @@ dialog input{background:#f1f7ff;color:#10253f}
 <body>
 <nav class="w"><a class="logo" href="#" aria-label="Nope Run home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width='64' height='64' rx='18' fill='#1f7ed8'/><path d='M18 52V26a14 14 0 0 1 28 0v26z' fill='#ffd23f' stroke='#16304f' stroke-width='4'/><g class="eye"><circle cx='39' cy='33' r='4' fill='#16304f'/></g><g class="spk"><path d='M10 56l7-13 7 13 8-13 8 13 7-13 7 13z' fill='#fff' stroke='#16304f' stroke-width='3'/></g></svg><span><i style="--i:0">N</i><i style="--i:1">O</i><i style="--i:2">P</i><i style="--i:3">E</i> <i style="--i:4">R</i><i style="--i:5">U</i><i style="--i:6">N</i></span></a><div class="links pill"><a href="#heroes">Heroes</a><a href="#worlds">Worlds</a><a href="#top">Leaderboard</a><a href="map.html">Live map</a><a href="profile.html">Profile</a></div><button class="blue" id="acct">Log in</button></nav>
 <header class="w hero">
-<div><h1>Run. Jump.<br>Trust nothing.</h1><p>An endless trap runner across five worlds. Spikes hide, blades drop and the floor gives up on you.</p><a class="pill" href="play.html">Play game now</a> <a class="pill" href="profile.html">My profile</a> <a class="pill" href="map.html">Live map</a></div>
+<div><h1>Run. Jump.<br>Trust nothing.</h1><p>An endless trap runner across five worlds. Spikes hide, blades drop and the floor gives up on you.</p><a class="pill" href="hub.html">Play game now</a> <a class="pill" href="profile.html">My profile</a> <a class="pill" href="map.html">Live map</a></div>
 <div><div id="star"></div><div class="crew" id="crew"></div></div>
 </header>
 <div class="tick" aria-hidden="true"><div id="tk"></div></div>
@@ -111,6 +112,7 @@ dialog input{background:#f1f7ff;color:#10253f}
 </dialog>
 <script src="config.js"></script>
 <script src="fb.js"></script>
+<script src="account.js"></script>
 <script>
 const $=i=>document.getElementById(i),get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 const K='stroke="#16304f" stroke-width="5" stroke-linejoin="round"';
@@ -140,8 +142,8 @@ function show(){$('out').hidden=!!user;$('me').hidden=!user;$('acct').replaceChi
 function icon(h){const e=document.createElement('span');e.className='pf';e.textContent=['🟡','🧢','😈','🐰','👾'][h]||'🟡';e.style.background=['#ffd23f','#5fd6a8','#ff8a5c','#9db8ff','#b79cf5'][h]||'#ffd23f';return e}
 function board(){db.collection('scores').orderBy('best','desc').limit(20).onSnapshot(q=>{const rows=q.docs.map(d=>({id:d.id,...d.data()}));if(!rows.length){$('board').textContent='No scores yet.';return}
 $('board').replaceChildren(...rows.map((r,i)=>{const l=document.createElement('li'),n=document.createElement('b'),m=document.createElement('span'),mine=user&&r.id===user.uid;l.className=mine?'mine':'';n.textContent=r.name+(mine?' (you)':'');m.textContent=r.best+' m';l.append(['🥇','🥈','🥉'][i]||i+1+'.',icon(r.hero),n,m);return l}))},()=>{$('board').textContent='Leaderboard unavailable. Check your Firestore rules.'})}
-async function sync(){if(!user)return;const owner=get('nope-owner',''),local=!owner||owner===user.uid?best:0;me.name=user.displayName||me.name||'Runner';
-try{localStorage.setItem('nope-me',JSON.stringify(me));if(!owner)localStorage.setItem('nope-owner',user.uid)}catch(e){}
+async function sync(){if(!user)return;const local=0;me.name=user.displayName||me.name||'Runner';
+try{localStorage.setItem('nope-me',JSON.stringify(me));}catch(e){}
 try{if(!user.displayName)await user.updateProfile({displayName:me.name.slice(0,12)});await FB.save(+get('nope-hero',0),local);show();board()}catch(e){say(e.message)}}
 const off='Login is not switched on yet. Follow SETUP.txt.';
 let auth;FB.ready().then(x=>{db=x.db;auth=x.auth;auth.onAuthStateChanged(u=>{user=u;show();sync();board()})}).catch(e=>{if(e.message!=='off')say('Could not reach the login service.')});

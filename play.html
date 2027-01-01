@@ -5,6 +5,7 @@
 <title>Nope Run</title>
 <meta name="claude:search" content="An endless 2D trap runner across five neon, forest, lava, ice and temple worlds. The hero runs automatically while you jump and brake past spikes, blades, saws, pits and collapsing floors, collecting coins and hearts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2718%27%20fill%3D%27%231f7ed8%27/%3E%3Cpath%20d%3D%27M18%2052V26a14%2014%200%200%201%2028%200v26z%27%20fill%3D%27%23ffd23f%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%274%27/%3E%3Ccircle%20cx%3D%2739%27%20cy%3D%2733%27%20r%3D%274%27%20fill%3D%27%2316304f%27/%3E%3Cpath%20d%3D%27M10%2056l7-13%207%2013%208-13%208%2013%207-13%207%2013z%27%20fill%3D%27%23fff%27%20stroke%3D%27%2316304f%27%20stroke-width%3D%273%27/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);color-scheme:dark}
@@ -54,7 +55,7 @@ canvas{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
 </style>
 </head>
 <body>
-<button id="mn" aria-label="Menu">☰</button><div class="bar"><button id="pz">Pause</button><button id="rs">Restart</button><button id="mt">Sound on</button><button id="fs">Full screen</button><button id="on">Friends</button><button onclick="location.href='index.html'">Home</button><input id="vol" type="range" min="0" max="100" value="90" aria-label="Volume"></div>
+<button id="mn" aria-label="Menu">☰</button><div class="bar"><button id="pz">Pause</button><button id="rs">Restart</button><button id="mt">Sound on</button><button id="fs">Full screen</button><button id="on">Friends</button><button onclick="location.href='hub.html'">Home</button><input id="vol" type="range" min="0" max="100" value="90" aria-label="Volume"></div>
 <div id="stage"><canvas id="c" width="1920" height="1080" aria-label="Game area"></canvas></div>
 <div class="pad"><button id="b">Hold to brake</button><button id="j">Jump</button></div>
 <div id="panel" role="dialog" aria-label="Play with friends" hidden>
@@ -66,16 +67,20 @@ canvas{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
 <div id="net" role="status">Host shares the code. Friends type it and join.</div>
 <button id="x">Close</button></div>
 <script src="fb.js"></script>
+<script src="account.js"></script>
 <script>
 const $=i=>document.getElementById(i),g=$('c').getContext('2d'),F=440,rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=1,st=1;const R=()=>(st=st*16807%2147483647)/2147483647,gr=(a,b)=>a+R()*(b-a);
-let PICK;const HAT=z=>{let v=null;try{v=localStorage.getItem('nope-hero')}catch(e){}return v===null?z:+v};try{PICK=['#ffd23f','#5fd6a8','#ff8a5c','#9db8ff','#b79cf5'][localStorage.getItem('nope-hero')]}catch(e){}
+let PICK;const HAT=z=>{let v=null;try{v=localStorage.getItem('nope-hero')}catch(e){}return v===null?z%5:+v};try{PICK=['#ffd23f','#5fd6a8','#ff8a5c','#9db8ff','#b79cf5'][localStorage.getItem('nope-hero')]}catch(e){}
 const W=[
 ['Blue Sky','#8cc8ff','#a6d4ff','#d8efff','#6fb0ee','#1f7ed8','#ffd23f','tower'],
 ['Mint Valley','#7fdcc8','#a8ead8','#e2fbf1','#4cbfa5','#138a72','#ff8a5c','pine'],
 ['Peach Peaks','#ffab8a','#ffc7a8','#fff0dc','#e8876f','#c7452f','#2f7de1','peak'],
 ['Frost Bay','#9db8ff','#c0d2ff','#f0f5ff','#7f98e0','#3f57b8','#ff5d8f','crystal'],
-['Candy Dusk','#b79cf5','#e0b8ee','#ffdbe6','#9275cf','#6a3fb0','#ffd23f','pillar']];
+['Candy Dusk','#b79cf5','#e0b8ee','#ffdbe6','#9275cf','#6a3fb0','#ffd23f','pillar'],
+['Moon Base','#1b2347','#39457a','#8f9ac4','#5b668f','#4a5578','#ffd23f','tower'],
+['Sunset Desert','#ff8f6b','#ffb77a','#ffe6b0','#d9865a','#b5562f','#16a3a3','peak'],
+['Deep Ocean','#0b5c86','#178bb0','#8fe3e0','#0f6f8f','#0a4f6e','#ff8a5c','crystal']];
 let CX=260,VW=960,S=1,OY=0,D=1,p,plat,haz,coins,end,safe,cam,dist,score,lives,state='title',paused=false,muted=false,vol=.9,ac,master,clock=0,shake=0,FX=[],best=0,flash=0,inv=0,banner=0,key={b:0,j:0};
 try{best=+localStorage.getItem('nope-endless')||0}catch(e){}
 function beep(f,d,type='square',v=.5,to){if(muted)return;try{if(!ac){ac=new AudioContext();master=ac.createGain();master.connect(ac.createDynamicsCompressor()).connect(ac.destination)}
@@ -100,10 +105,11 @@ function spawn(x){p={x,y:F-30,vy:0,vx:0,ground:true,coyote:0,buffer:0,sq:0};safe
 let nextBoss=2200;
 function reset(){nextBoss=2200;st=seed=seed||1;plat=[];haz=[];coins=[];floor(0,500);end=500;cam=0;dist=score=clock=banner=0;lives=3;FX=[];spawn(60);grow()}
 function puff(x,y,n,c){if(calm)return;for(let i=0;i<n;i++)FX.push({x,y,c,a:1,vx:rnd(-160,160),vy:rnd(-260,30)})}
-const zone=()=>(dist/150|0)%5;
+const Q=new URLSearchParams(location.search);let MAP=Math.min(7,Math.max(0,+Q.get('map')|0)),GOAL=Q.get('goal')?1000:0;
+const zone=()=>(MAP+(dist/150|0))%W.length;
 let tt='',ttl=0;function tease(m){tt=m;ttl=1.4}
 const TAUNT=['LOL','BONK','YOU TRUSTED THE FLOOR?','SKILL ISSUE','NOPE','SO CLOSE. NOT REALLY','THE SPIKE SAYS HI','EMOTIONAL DAMAGE'];
-function submit(run){if(window.FB)FB.save(+localStorage.getItem('nope-hero')||0,run).catch(()=>{})}
+function submit(run){if(window.FB)return FB.save(+localStorage.getItem('nope-hero')||0,run).catch(()=>{})}
 function die(){if(inv>0&&p.y<560)return;lives--;tease(TAUNT[Math.random()*TAUNT.length|0]);shake=calm?0:16;flash=.5;puff(p.x+11,p.y+15,45,W[zone()][5]);beep(220,.5,'sawtooth',.9,40);
 if(lives<1){state='over';submit(dist|0);try{const q=JSON.parse(localStorage.getItem('nope-stats')||'{}');q.runs=(q.runs||0)+1;q.coins=(q.coins||0)+score;localStorage.setItem('nope-stats',JSON.stringify(q))}catch(e){}best=Math.max(best,dist|0);try{localStorage.setItem('nope-endless',best)}catch(e){}return}
 let x=safe;cam=x-CX;haz.forEach(h=>{if(h.x0){h.on=0;h.boom=0;h.up=0;h.y=h.k==='ghost'?F-18:h.k==='liar'?F-24:-40;h.x=h.x0;h.d=rnd(90,h.k==='fall'?180:125)}if(h.k==='ambush'||h.k==='slide'){if(!h.on&&p.x>h.x-h.d){h.on=1;beep(1200,.12,'sawtooth',.3,200)}if(h.on){h.up=Math.min(24,h.up+300*dt);if(h.k==='slide')h.x=Math.max(h.x0-70,h.x-90*dt);if(hit(h.x+5,F-h.up,34,h.up))die()}}
@@ -136,7 +142,9 @@ if(h.k==='drop'){if(!h.on&&p.x>h.x-60){h.on=1;beep(150,.3,'triangle',.6,50)}if(h
 coins=coins.filter(c=>{if(Math.hypot(p.x+11-c.x,p.y+15-c.y)>25)return true;c.heart?lives=Math.min(5,lives+1):score++;beep(c.heart?660:1319,.15,'square',.35,c.heart?1320:0);puff(c.x,c.y,8,'#ffe27a');return false});
 if(p.y>560&&state==='play'){inv=0;die()}
 if(state!=='play')return;
-const z=zone(),was=dist/150|0;dist=Math.max(dist,(p.x-60)/20);if((dist/150|0)!==was){flash=.6;banner=2;tease('STAGE CLEARED. IT GETS WORSE');safe=p.x;beep(440,.6,'triangle',.6,1760)}
+const z=zone(),was=dist/150|0;dist=Math.max(dist,(p.x-60)/20);
+if(GOAL&&dist>=GOAL){state='won';tease('YOU SURVIVED');try{localStorage.setItem('nope-endless',Math.max(best,GOAL));const q=JSON.parse(localStorage.getItem('nope-stats')||'{}');q.runs=(q.runs||0)+1;q.coins=(q.coins||0)+score;localStorage.setItem('nope-stats',JSON.stringify(q))}catch(e){}
+Promise.race([submit(GOAL),new Promise(r=>setTimeout(r,2500))]).finally(()=>location.href='hub.html?won='+lives);return}if((dist/150|0)!==was){flash=.6;banner=2;tease('STAGE CLEARED. IT GETS WORSE');safe=p.x;beep(440,.6,'triangle',.6,1760)}
 cam=p.x-CX;grow()}
 function box(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()}
 function poly(c,...v){g.fillStyle=c;g.beginPath();for(let i=0;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.fill()}
@@ -214,7 +222,7 @@ g.save();g.translate(-cam,0);for(const q of list){q.sx=q.sx===undefined?q.x:q.sx
 g.restore();if(!links.length&&!list.length)return;
 const all=[...list,{name:'you',hue:me.hue,d:dist}].sort((a,b)=>b.d-a.d),lead=Math.max(150,all[0].d),w=Math.min(520,VW-40),x0=VW/2-w/2,y0=VW<800?150:92;
 box(x0-12,y0-22,w+24,48+all.length*18,'#ffffffee',18);box(x0,y0,w,8,'#16304f',4);
-for(let m=0;m<=lead;m+=150){const x=x0+m/lead*w;box(x-5,y0-1,10,10,W[(m/150)%5][5],5)}
+for(let m=0;m<=lead;m+=150){const x=x0+m/lead*w;box(x-5,y0-1,10,10,W[(MAP+m/150)%W.length][5],5)}
 all.forEach((q,i)=>{const x=x0+q.d/lead*w,c=`hsl(${q.hue} 80% 50%)`;box(x-7,y0-14+Math.sin(t*6+i)*2,14,16,c,6);text(`${i+1}. ${q.name}  ${q.d|0} m`,VW/2,y0+32+i*18,13,c)})};
 $('mn').onclick=e=>{document.querySelector('.bar').classList.toggle('open');if(state==='play')pause(true);e.target.blur()};
 const map={' ':'j',arrowup:'j',w:'j',arrowdown:'b',s:'b',shift:'b'};
@@ -229,10 +237,11 @@ $('vol').oninput=e=>{vol=e.target.value/100;if(master)master.gain.value=vol*1.6}
 oncontextmenu=e=>e.preventDefault();onblur=()=>key.b=key.j=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause(true)});
 let beat=0;setInterval(()=>{for(const k of['b','j'])$(k).classList.toggle('down',!!key[k]);if(paused||state!=='play'||!ac)return;
-const root=[110,123,98,131,92][zone()];beep(root*[2,3,4,3,2.38,3,4,4.75][beat%8],.13,'square',.12);if(beat%2===0)beep(root,.2,'triangle',.5);if(beat%4===0)beep(150,.12,'sine',.8,40);beat++},170);
+const root=[110,123,98,131,92][zone()%5];beep(root*[2,3,4,3,2.38,3,4,4.75][beat%8],.13,'square',.12);if(beat%2===0)beep(root,.2,'triangle',.5);if(beat%4===0)beep(150,.12,'sine',.8,40);beat++},170);
 reset();let last=performance.now(),acc=0;
 requestAnimationFrame(function loop(now){requestAnimationFrame(loop);if(!$('c').width||Math.abs($('c').width-Math.floor((innerWidth||960)*D))>2)fit();const gap=now-last;if(state==='play'&&!paused&&maxD>1){slow=gap>22&&gap<200?slow+1:Math.max(0,slow-1);if(slow>40){maxD=1;fit()}}acc+=Math.min(.1,gap/1000);last=now;while(acc>=1/120){step(1/120);acc-=1/120}try{draw()}catch(e){console.error(e);g.restore()}});
 </script>
 <script src="online.js"></script>
+<script>if(Q.get("friends"))$("on").click()</script>
 </body>
 </html>

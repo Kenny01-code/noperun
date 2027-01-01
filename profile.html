@@ -1,15 +1,17 @@
-<!doctype html><title>Nope Run: profile</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap"><link rel="stylesheet" href="style.css">
+<!doctype html><title>Nope Run: profile</title><meta charset="utf-8"><link rel="manifest" href="manifest.json"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap"><link rel="stylesheet" href="style.css">
 <p><a class="btn" href="index.html">Home</a> <a class="btn" href="play.html">Play</a> <a class="btn" href="map.html">Live map</a></p>
 <div class="card"><div class="banner"></div><div class="av" id="av"></div><h1 id="who"></h1><p id="about"></p><button id="copy"></button>
 <p id="lvl"></p><div class="bar"><i id="xp"></i></div><div class="stats"><p><b id="s1">0</b>best m</p><p><b id="s2">0</b>runs</p><p><b id="s3">0</b>coins</p></div><h2>Badges</h2><div id="badges"></div></div>
 <div class="card"><h2>Choose your runner</h2><div class="heroes" id="hs"></div></div>
 <div class="card"><h2>Edit profile</h2><input id="nm" maxlength="12" aria-label="Player name" placeholder="Player name"><input id="bio" maxlength="80" aria-label="About me" placeholder="About me"><input id="st" maxlength="30" aria-label="Status" placeholder="Status, like: ready to race"><button class="blue" id="save">Save</button> <span id="ok" role="status"></span></div>
 <div class="card"><h2>Friends</h2><input id="fc" maxlength="6" placeholder="Friend code" aria-label="Friend code"><input id="fn" maxlength="12" placeholder="Their name" aria-label="Friend name"><button id="add">Add friend</button><div id="fl"></div></div>
+<script src="fb.js"></script><script src="account.js"></script>
 <script>
 const $=i=>document.getElementById(i),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const me=get('nope-me',{});if(!me.id){me.id=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');me.hue=Math.random()*360|0;put('nope-me',me)}
 let friends=get('nope-friends',[]);
-function draw(){const h=get('nope-hero',0),q=get('nope-stats',{}),best=get('nope-best',0)||get('nope-endless',0);
+function draw(){const h=get('nope-hero',0),q=get('nope-stats',{}),best=get('nope-endless',0);
 $('av').textContent=['🟡','🧢','😈','🐰','👾'][h];$('av').style.background=['#ffd23f','#5fd6a8','#ff8a5c','#9db8ff','#b79cf5'][h];
 $('who').textContent=me.name||'Runner';$('about').textContent=[me.status,me.bio].filter(Boolean).join('. ');$('copy').textContent='Friend code '+me.id+' (copy)';
 $('s1').textContent=best;$('s2').textContent=q.runs||0;$('s3').textContent=q.coins||0;

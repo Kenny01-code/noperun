@@ -1,0 +1,33 @@
+<!doctype html><title>Nope Run: Map Room</title><meta charset="utf-8"><link rel="manifest" href="manifest.json"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap"><link rel="stylesheet" href="style.css">
+<style>
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.maps button{display:block;height:auto;padding:0;overflow:hidden;border-radius:22px;box-shadow:0 5px 0 #16304f}
+.maps svg{display:block;width:100%}.maps b{display:block;padding:8px}
+.maps [aria-pressed=true],.pick [aria-pressed=true]{background:#ffd23f;transform:translateY(-5px)}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#go{width:100%;justify-content:center;min-height:62px;font-size:20px}
+#win{text-align:center;background:linear-gradient(#2b1d5c,#ff8a5c);color:#fff;overflow:hidden;position:relative}
+#win i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 2.6s linear infinite}
+@keyframes fall{to{transform:translateY(420px) rotate(540deg)}}
+#win strong{display:block;font-size:90px;animation:hop 1s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-18px)}}
+[hidden]{display:none}
+</style>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<p><a class="btn" href="index.html">Home</a> <a class="btn" href="profile.html">Profile</a> <a class="btn" href="map.html">Live map</a></p>
+<div class="card" id="win" hidden><h1>Summit reached</h1><strong id="me"></strong><p id="how"></p></div>
+<h1>Map Room</h1>
+<div class="card"><h2>1. Choose your map</h2><div class="maps" id="maps"></div></div>
+<div class="card"><h2>2. Choose your run</h2><div class="pick" id="mode"><button data-v="0">Endless, no limit</button><button data-v="1">Summit, survive 1000 m</button></div>
+<h2>3. Who is playing</h2><div class="pick" id="who"><button data-v="0">Just me</button><button data-v="1">With friends</button></div><button class="blue" id="go">Start run</button></div>
+<div class="card"><h2>Survivors' Summit</h2><p>Players whose saved best is 1000 m or more.</p><div id="hall">Log in and go online to see the survivors.</div></div>
+<script src="fb.js"></script><script src="account.js"></script>
+<script>
+const $=i=>document.getElementById(i),pick={maps:0,mode:0,who:0};
+const M=[['Blue Sky','#8cc8ff','#1f7ed8'],['Mint Valley','#7fdcc8','#138a72'],['Peach Peaks','#ffab8a','#c7452f'],['Frost Bay','#9db8ff','#3f57b8'],['Candy Dusk','#b79cf5','#6a3fb0'],['Moon Base','#1b2347','#8f9ac4'],['Sunset Desert','#ff8f6b','#b5562f'],['Deep Ocean','#0b5c86','#8fe3e0']];
+$('maps').innerHTML=M.map(([n,a,c],i)=>`<button data-v="${i}"><svg viewBox="0 0 200 110" aria-hidden="true"><rect width="200" height="110" fill="${a}"/><circle cx="160" cy="28" r="16" fill="#fff6d6"/><path d="M0 90L45 38l35 40 35-55 50 58 35-28v57H0z" fill="${c}" opacity=".7"/><rect y="88" width="200" height="22" fill="#16304f"/><rect x="38" y="70" width="16" height="18" rx="6" fill="#ffd23f"/><path d="M110 88l8-16 8 16 8-16 8 16z" fill="#fff"/></svg><b>${n}</b></button>`).join('');
+for(const id in pick){const all=[...$(id).children],set=v=>{pick[id]=v;all.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v))};all.forEach(b=>b.onclick=()=>set(+b.dataset.v));set(0)}
+$('go').onclick=()=>location.href=`play.html?map=${pick.maps}`+(pick.mode?'&goal=1':'')+(pick.who?'&friends=1':'');
+const won=new URLSearchParams(location.search).get('won');
+if(won){$('win').hidden=false;let h=0;try{h=+localStorage.getItem('nope-hero')||0}catch(e){}$('me').textContent=['🟡','🧢','😈','🐰','👾'][h];$('how').textContent=+won>=3?'Untouched. The troublemakers never got you.':'You made it with '+(+won|0)+' heart(s) left.';for(let i=0;i<40;i++){const c=document.createElement('i');c.style.cssText=`left:${i*2.5}%;background:hsl(${i*37} 90% 60%);animation-delay:${i%13/5}s`;$('win').append(c)}}
+FB.ready().then(({db})=>db.collection('scores').where('best','>=',1000).orderBy('best','desc').limit(20).onSnapshot(q=>{if(q.empty){$('hall').textContent='Nobody yet. Be the first.';return}$('hall').replaceChildren(...q.docs.map(d=>{const r=d.data(),p=document.createElement('p');p.textContent=['🟡','🧢','😈','🐰','👾'][r.hero]+' '+r.name+'  ·  '+r.best+' m';return p}))})).catch(()=>{});
+</script>
