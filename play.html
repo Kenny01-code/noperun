@@ -233,5 +233,6 @@ const root=[110,123,98,131,92][zone()];beep(root*[2,3,4,3,2.38,3,4,4.75][beat%8]
 reset();let last=performance.now(),acc=0;
 requestAnimationFrame(function loop(now){requestAnimationFrame(loop);if(!$('c').width||Math.abs($('c').width-Math.floor((innerWidth||960)*D))>2)fit();const gap=now-last;if(state==='play'&&!paused&&maxD>1){slow=gap>22&&gap<200?slow+1:Math.max(0,slow-1);if(slow>40){maxD=1;fit()}}acc+=Math.min(.1,gap/1000);last=now;while(acc>=1/120){step(1/120);acc-=1/120}try{draw()}catch(e){console.error(e);g.restore()}});
 </script>
+<script src="online.js"></script>
 </body>
 </html>

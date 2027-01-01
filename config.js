@@ -1,6 +1,7 @@
 window.CONFIG = {
   apiKey: "AIzaSyAfgK68UIqjywZlraaql2UyMfRlojMsWqQ",
   authDomain: "noperun-7f6bd.firebaseapp.com",
+  databaseURL: "https://noperun-7f6bd-default-rtdb.firebaseio.com",
   projectId: "noperun-7f6bd",
   storageBucket: "noperun-7f6bd.firebasestorage.app",
   messagingSenderId: "784998804834",
